@@ -143,10 +143,12 @@ const RUBRICS=[
   {id:'kennen',name:'Kennenlernen',group:'Leicht'},
   {id:'tiefe',name:'Tiefgang',group:'Persönlich'},
   {id:'moral',name:'Zündstoff & Moral',group:'Persönlich'},
+  {id:'peinlich',name:'Peinlich & unangenehm',group:'Persönlich'},
   {id:'wir',name:'Wir zwei',group:'Persönlich',duoOnly:true},
   {id:'flirt',name:'Knistern',group:'18+',spicy:true},
   {id:'dunkel',name:'Dunkle Geheimnisse',group:'18+',spicy:true},
   {id:'heiss',name:'Direkt & ungefiltert',group:'18+',spicy:true},
+  {id:'koerper',name:'Unter der Gürtellinie',group:'18+',spicy:true},
   {id:'versaut',name:'Kein Limit',group:'18+',spicy:true}
 ];
 const SPICY=RUBRICS.filter(r=>r.spicy).map(r=>r.id);
@@ -502,9 +504,90 @@ const Q=[
 {t:'m',c:'flirt',r:NOFAM,d:2,q:'Was davon hat {T} schon für jemanden getan?',qs:'Was davon hast du schon für jemanden getan?',o:['Einen Brief geschrieben','Ein Lied gewidmet','Eine lange Reise gemacht','Etwas gelernt, nur um zu beeindrucken','Einen Kuss gestohlen','Ewig vor dem Handy gewartet']},
 {t:'m',c:'heiss',r:NOFAM,d:3,q:'Was davon mag {T}?',qs:'Was davon magst du?',o:['Massagen','Küsse am Hals','Unanständige Nachrichten','Licht an','Am Morgen','Spontan, ohne Vorwarnung']},
 {t:'m',c:'versaut',r:NOFAM,d:3,q:'Was davon hat {T} schon gemacht?',qs:'Was davon hast du schon gemacht?',o:['Eine heisse Nachricht an die falsche Person','Sex in der Öffentlichkeit','Etwas gefilmt','Ein Rollenspiel','Mit Spielzeug','Mehr als eine Person gleichzeitig']},
+/* ===== Unter der Gürtellinie (18+, gezielt) ===== */
+{t:'f',c:'koerper',r:NOFAM,d:2,q:'Was muss ein schöner Körper für {T} haben?',qs:'Was muss ein schöner Körper für dich haben?'},
+{t:'f',c:'koerper',r:NOFAM,d:3,q:'Was macht für {T} einen schönen Penis aus?',qs:'Was macht für dich einen schönen Penis aus? (Kein Interesse? Schreib, was dich stattdessen reizt.)'},
+{t:'f',c:'koerper',r:NOFAM,d:3,q:'Was mag {T} an einer Pussy am meisten?',qs:'Was magst du an einer Pussy am meisten? (Kein Interesse? Schreib, was dich stattdessen reizt.)'},
+{t:'f',c:'koerper',r:NOFAM,d:2,q:'Art, Farbe und Marke von {T}s Unterwäsche heute?',qs:'Beschreib deine Unterwäsche von heute: Art, Farbe, Marke.'},
+{t:'f',c:'koerper',r:NOFAM,d:3,q:'Beschreib den besten Sex, den {T} je hatte, in einem Satz.',qs:'Beschreib den besten Sex deines Lebens in einem Satz.'},
+{t:'w',c:'koerper',r:NOFAM,d:2,q:'Wo schaust du bei einem Körper zuerst hin?',o:['Gesicht','Hände','Hintern','Brust','Schritt']},
+{t:'w',c:'koerper',r:NOFAM,d:3,q:'Was ist dir an einem Penis am wichtigsten?',o:['Grösse','Form','Gepflegt','Was jemand damit macht','Nicht mein Ding']},
+{t:'w',c:'koerper',r:NOFAM,d:3,q:'Was machst du am liebsten mit Hoden?',o:['Streicheln','Küssen und lecken','Sanft massieren','Lieber in Ruhe lassen','Nicht mein Ding']},
+{t:'w',c:'koerper',r:NOFAM,d:3,q:'Was magst du an einer Pussy am meisten?',o:['Wie sie schmeckt','Wie sie reagiert','Wie sie aussieht','Wie sie sich anfühlt','Nicht mein Ding']},
+{t:'w',c:'koerper',r:NOFAM,d:3,q:'Was reizt dich am gleichen Geschlecht am ehesten?',o:['Der Körper','Die Ausstrahlung','Der Stil','Ich bin neugierig','Gar nichts']},
+{t:'w',c:'koerper',r:NOFAM,d:2,q:'Wann hattest du zuletzt Sex?',o:['Heute','Diese Woche','Diesen Monat','Dieses Jahr','Länger her']},
+{t:'w',c:'koerper',r:NOFAM,d:2,q:'Was trägst du gerade drunter?',o:['Slip','Boxershorts','String','Nichts','Etwas Spezielles']},
+{t:'w',c:'koerper',r:NOFAM,d:3,q:'Wie viele Sexpartner hattest du bisher?',o:['0 bis 2','3 bis 5','6 bis 10','11 bis 20','Mehr als 20']},
+{t:'w',c:'koerper',r:NOFAM,d:3,q:'Wie oft befriedigst du dich selbst?',o:['Täglich','Mehrmals pro Woche','Ab und zu','Selten','Kein Kommentar']},
+{t:'w',c:'koerper',r:NOFAM,d:2,q:'Was ist dein Lieblingsteil am eigenen Körper?',o:['Augen','Hintern','Beine','Brust','Hände']},
+{t:'w',c:'koerper',r:NOFAM,d:2,q:'Wie schläfst du am liebsten?',o:['Nackt','Im Pyjama','T-Shirt und Unterhose','Kommt drauf an, mit wem']},
+{t:'m',c:'koerper',r:NOFAM,d:3,q:'Welche Intimfrisur hatte {T} schon?',qs:'Welche Intimfrisur hattest du schon?',o:['Natur pur','Getrimmt','Komplett rasiert','Landing Strip','Gewaxt','Ein Muster oder Herz']},
+{t:'m',c:'koerper',r:NOFAM,d:3,q:'Wo hatte {T} schon Sex?',qs:'Wo hattest du schon Sex?',o:['Am Strand','Im Wald','Im Kino','Im Zelt','Auf dem Balkon','Im Zug']},
+{t:'m',c:'koerper',r:NOFAM,d:3,q:'Wo möchte {T} unbedingt mal Sex haben?',qs:'Wo möchtest du unbedingt mal Sex haben?',o:['Am Strand bei Nacht','In einer Sauna','Auf einem Boot','In einem Lift','Im Riesenrad','In einem Luxushotel']},
+{t:'m',c:'koerper',r:NOFAM,d:3,q:'Was davon mag {T} im Bett?',qs:'Was davon magst du im Bett?',o:['Oral geben','Oral bekommen','Dirty Talk','Haare ziehen','Klaps auf den Hintern','Langsames Ausziehen']},
+{t:'m',c:'koerper',r:NOFAM,d:3,q:'Was davon hat {T} schon gemacht?',qs:'Was davon hast du schon gemacht?',o:['Mit dem gleichen Geschlecht rumgemacht','Einen Dreier','Einen One-Night-Stand','Eine Affäre','Nacktbilder verschickt','Sex mit einem Ex']},
+{t:'s',c:'koerper',r:NOFAM,d:3,q:'Was mag {T} am liebsten?',qs:'Was magst du am liebsten?',o:['Oral geben','Oral bekommen','Küssen','Langes Vorspiel'],hi:'am liebsten',lo:'am wenigsten'},
+{t:'s',c:'koerper',r:NOFAM,d:3,q:'Was ist {T} beim Sex am wichtigsten?',qs:'Was ist dir beim Sex am wichtigsten?',o:['Dauer','Intensität','Nähe danach','Abwechslung'],hi:'am wichtigsten',lo:'am unwichtigsten'},
+{t:'k',c:'koerper',r:NOFAM,d:3,q:'Wie laut ist {T} im Bett?',qs:'Wie laut bist du im Bett?',lo:'stumm',hi:'Nachbarn klopfen'},
+{t:'k',c:'koerper',r:NOFAM,d:2,q:'Wie wichtig ist {T} Sex in einer Beziehung?',qs:'Wie wichtig ist dir Sex in einer Beziehung?',lo:'unwichtig',hi:'alles'},
+{t:'k',c:'koerper',r:NOFAM,d:3,q:'Wie zufrieden ist {T} mit dem eigenen Sexleben?',qs:'Wie zufrieden bist du mit deinem Sexleben?',lo:'Wüste',hi:'Paradies'},
+{t:'b',c:'koerper',r:NOFAM,d:2,q:'Wer von euch hat den grössten Sexdrive?'},
+{t:'b',c:'koerper',r:NOFAM,d:2,q:'Wer von euch hat heute die schönste Unterwäsche an?'},
+{t:'b',c:'koerper',r:NOFAM,d:2,q:'Wer von euch hatte zuletzt Sex?'},
+{t:'b',c:'koerper',r:NOFAM,d:3,q:'Wer von euch hat schon mit dem gleichen Geschlecht rumgemacht?'},
+{t:'b',c:'koerper',r:NOFAM,d:3,q:'Wer von euch hatte die meisten Sexpartner?'},
+{t:'b',c:'koerper',r:NOFAM,d:2,q:'Wer von euch hat den knackigsten Hintern?'},
+{t:'l',c:'koerper',r:NOFAM,d:3,a:'Für immer nur noch Oralsex',b:'Für immer nur noch Sex ohne Vorspiel'},
+{t:'l',c:'koerper',r:NOFAM,d:3,a:'Licht an, mit Spiegel',b:'Komplett im Dunkeln'},
+{t:'l',c:'koerper',r:NOFAM,d:3,a:'Einmal mit jemandem vom gleichen Geschlecht',b:'Einmal zu dritt'},
+{t:'l',c:'koerper',r:NOFAM,d:3,a:'Mit {P} unter der Dusche',b:'Mit {P} auf dem Rücksitz'},
+{t:'l',c:'koerper',r:NOFAM,d:3,a:'{P} entscheidet einen Monat lang, was du drunter trägst',b:'{P} entscheidet einen Monat lang über deine Intimfrisur'},
+{t:'r',c:'koerper',r:NOFAM,d:3,q:'{T}, erzähl von deinem ersten Mal. So ehrlich, wie du dich traust.'},
+{t:'r',c:'koerper',r:NOFAM,d:3,q:'{T}, was war dein peinlichster Moment im Bett?'},
+{t:'r',c:'koerper',r:NOFAM,d:3,q:'{T}, welche Stelle an deinem Körper wird völlig unterschätzt?'},
+{t:'r',c:'koerper',r:NOFAM,d:3,q:'{T}, was würdest du {O} im Bett gerne einmal zeigen?'},
+{t:'r',c:'koerper',r:NOFAM,d:3,q:'{T}, was ist das Verrückteste, das du dir je beim Sex gewünscht hast?'},
+/* leicht */
+{t:'w',c:'alltag',r:ALL,d:1,q:'Weisse oder schwarze Socken?',o:['Weiss','Schwarz','Bunt','Barfuss']},
+{t:'w',c:'lachen',r:ALL,d:1,q:'Was liegt bei dir neben dem Bett?',o:['Handy und Ladekabel','Ein Buch','Ein Wasserglas','Wäscheberg']},
+/* ===== Peinlich & unangenehm (ohne Sex) ===== */
+{t:'w',c:'peinlich',r:ALL,d:1,q:'Wie oft wechselst du deine Bettwäsche?',o:['Jede Woche','Alle zwei Wochen','Einmal im Monat','Wenn es nötig ist']},
+{t:'w',c:'peinlich',r:ALL,d:1,q:'Hast du schon mal etwas vom Boden gegessen, als niemand hinschaute?',o:['Nie','Fünf-Sekunden-Regel','Öfter, als ich zugebe','Sogar draussen']},
+{t:'w',c:'peinlich',r:ALL,d:2,q:'Wie viel hast du gerade auf dem Konto, ungefähr?',o:['Fast nichts','Reicht bis Ende Monat','Ein gutes Polster','Geht niemanden etwas an']},
+{t:'w',c:'peinlich',r:ALL,d:2,q:'Wie lange warst du schon am Stück ohne Dusche?',o:['Ein Tag','Zwei Tage','Drei Tage','Länger, kein Kommentar']},
+{t:'w',c:'peinlich',r:ALL,d:1,q:'Was machst du, wenn du jemanden grüsst, der gar nicht dich gemeint hat?',o:['Tue so, als würde ich winken','Kratze mich am Kopf','Lache laut','Will im Boden versinken']},
+{t:'w',c:'peinlich',r:ALL,d:2,q:'Worauf bist du heimlich eifersüchtig?',o:['Aussehen anderer','Erfolg anderer','Freundschaften anderer','Auf gar nichts']},
+{t:'m',c:'peinlich',r:ALL,d:1,q:'Was davon ist {T} schon passiert?',qs:'Was davon ist dir schon passiert?',o:['Hose offen in der Öffentlichkeit','Im Schlaf geredet','Laut gefurzt in der Stille','Falsche Person umarmt','Beim Lästern erwischt worden','In der Schule eingeschlafen']},
+{t:'m',c:'peinlich',r:ALL,d:2,q:'Was davon macht {T}, wenn niemand zuschaut?',qs:'Was davon machst du, wenn niemand zuschaut?',o:['In der Nase bohren','An den Achseln riechen','Mit sich selbst reden','Vor dem Spiegel posen','Essen aus dem Abfall retten','Tanzen wie verrückt']},
+{t:'m',c:'peinlich',r:ALL,d:2,q:'Was davon hat {T} schon getan?',qs:'Was davon hast du schon getan?',o:['Einen Fake-Anruf vorgetäuscht','Kleider getragen und zurückgebracht','Ein Geschenk nachgekauft, weil es kaputt ging','Den Namen eines Kollegen nie gewusst','Sich krank gestellt für eine Party','Fremde Gespräche heimlich mitgehört']},
+{t:'k',c:'peinlich',r:ALL,d:2,q:'Wie eitel ist {T}?',qs:'Wie eitel bist du?',lo:'gar nicht',hi:'Spiegel-Junkie'},
+{t:'k',c:'peinlich',r:ALL,d:2,q:'Wie geizig ist {T}?',qs:'Wie geizig bist du?',lo:'grosszügig',hi:'Dagobert'},
+{t:'k',c:'peinlich',r:ALL,d:1,q:'Wie schlimm schnarcht {T}?',qs:'Wie schlimm schnarchst du?',lo:'leise wie ein Engel',hi:'Motorsäge'},
+{t:'b',c:'peinlich',r:ALL,d:1,q:'Wer von euch hat die peinlichste Playlist?'},
+{t:'b',c:'peinlich',r:ALL,d:1,q:'Wer von euch googelt Symptome und ist danach sicher, bald zu sterben?'},
+{t:'b',c:'peinlich',r:ALL,d:2,q:'Wer von euch lästert am meisten?'},
+{t:'b',c:'peinlich',r:ALL,d:2,q:'Wer von euch hat die meisten Selfies auf dem Handy?'},
+{t:'b',c:'peinlich',r:ALL,d:2,q:'Wer von euch ist am schlechtesten im Verlieren?'},
+{t:'b',c:'peinlich',r:ALL,d:2,q:'Wer von euch tut am meisten so, als hätte er oder sie alles im Griff?'},
+{t:'b',c:'peinlich',r:ALL,d:1,q:'Wer von euch hat die hässlichste Unterhose im Schrank?'},
+{t:'l',c:'peinlich',r:ALL,d:1,a:'Alle hier lesen deine letzten zehn Google-Suchen',b:'Alle hier hören deine letzte Sprachnachricht'},
+{t:'l',c:'peinlich',r:ALL,d:2,a:'Alle hier sehen deinen Kontostand',b:'Alle hier sehen deine Bildschirmzeit der letzten Woche'},
+{t:'l',c:'peinlich',r:ALL,d:1,a:'Du musst eine Woche lang alles laut sagen, was du denkst',b:'Du musst eine Woche lang jede Unterhaltung mit «Ich liebe dich» beenden'},
+{t:'l',c:'peinlich',r:ALL,d:2,a:'{P} liest deinen Chat mit deiner besten Freundin oder deinem besten Freund',b:'{P} liest deinen Chat mit deiner Mutter'},
+{t:'l',c:'peinlich',r:ALL,d:1,a:'Bei einem Vorstellungsgespräch laut rülpsen',b:'Beim ersten Date mit Spinat zwischen den Zähnen lächeln'},
+{t:'r',c:'peinlich',r:ALL,d:1,q:'{T}, was war der peinlichste Moment deines Lebens? Mit allen Details.'},
+{t:'r',c:'peinlich',r:ALL,d:2,q:'{T}, welche Nachricht hast du an die falsche Person geschickt?'},
+{t:'r',c:'peinlich',r:ALL,d:2,q:'{T}, wofür hast du dich zuletzt so geschämt, dass du rot geworden bist?'},
+{t:'r',c:'peinlich',r:ALL,d:2,q:'{T}, was ist die unangenehmste Wahrheit über dich, die hier noch niemand kennt?'},
+{t:'r',c:'peinlich',r:ALL,d:2,q:'{T}, welche Eigenschaft von {O} hat dich schon mal heimlich genervt?'},
+{t:'r',c:'peinlich',r:ALL,d:1,q:'{T}, zeig allen das letzte Foto in deiner Galerie und erkläre es.'},
+{t:'r',c:'peinlich',r:ALL,d:2,q:'{T}, worüber hast du dich schon mal öffentlich lustig gemacht und dann gemerkt, dass die Person zuhört?'},
+{t:'f',c:'peinlich',r:ALL,d:1,q:'Was ist {T}s peinlichste Angewohnheit?',qs:'Was ist deine peinlichste Angewohnheit?'},
+{t:'f',c:'peinlich',r:ALL,d:2,q:'Was würde {T} niemals freiwillig zugeben?',qs:'Was würdest du niemals freiwillig zugeben? Jetzt ist die Chance.'},
+{t:'s',c:'peinlich',r:ALL,d:1,q:'Was wäre {T} am unangenehmsten?',qs:'Was wäre dir am unangenehmsten?',o:['Der Chef sieht deinen Suchverlauf','Die Eltern lesen deine Chats','Der Ex sieht deine Fotos','Die Freunde hören deine Sprachnachrichten'],hi:'am schlimmsten',lo:'halb so wild'},
 {t:'r',c:'versaut',r:NOFAM,q:'{T}, welche Fantasie hast du noch nie laut ausgesprochen?'}
 ];
-const DEPTH={lachen:1,alltag:1,kennen:1,moral:2,wir:2,flirt:2,dunkel:2,tiefe:3,heiss:3,versaut:3};
+const DEPTH={lachen:1,alltag:1,kennen:1,moral:2,wir:2,flirt:2,dunkel:2,tiefe:3,heiss:3,versaut:3,koerper:3,peinlich:2};
 Q.forEach((q,i)=>{q.id=i;if(!q.d)q.d=DEPTH[q.c]||2});
 
 const TYPE_LABEL={l:'Lieber …?',w:'Tipp',b:'Live-Abstimmung',r:'Reden',f:'Freitext',s:'Sortieren',k:'Skala',m:'Markieren'};
@@ -690,7 +773,40 @@ function mqConnect(onUp){
     if(role==='host'&&topic===T()+'/up')onHostData(m);
     if(role==='guest'&&topic===T()+'/state')onGuestState(m);});
 }
+const BOT='BOT';
+const BOT_TEXT=['Pizza um drei Uhr nachts','Zu ehrlich für diese Welt','Kein Kommentar 😏','Das bleibt unter uns','Chaos, aber mit Stil','Mehr Schlaf, weniger Drama','Frag mich nach dem dritten Glas','Ich bin nur ein Bot, aber ich fühle das'];
+function hostBot(rounds){
+  role='host';code='BOT';S=newState(2,rounds);S.bot=true;
+  S.players.push({cid:BOT,name:'Bot 🤖'});S.phase='rel';ui.screen='game';ui.err='';render();
+}
+let botTimer=null;
+function scheduleBot(){if(!S||!S.bot||botTimer)return;botTimer=setTimeout(()=>{botTimer=null;botStep()},900)}
+function botStep(){
+  if(!S||!S.bot)return;
+  const R=n=>Math.floor(Math.random()*n);
+  if(S.phase==='rubrics'&&!S.ready[BOT]){
+    const ok=RUBRICS.filter(r=>rubricOk(r.id)).map(r=>r.id);
+    apply(BOT,{k:'picks',picks:ok.filter(()=>Math.random()<.6)});render();return;
+  }
+  const c=S.cur;if(S.phase!=='play'||!c||c.revealed)return;
+  const q=Q[c.id];let v;
+  if(q.t==='f'){
+    if(c.stage!=='vote'){if(c.ans[BOT]===undefined)apply(BOT,{k:'answer',v:BOT_TEXT[R(BOT_TEXT.length)]});}
+    else if(c.v2[BOT]===undefined)apply(BOT,{k:'vote2',v:3+R(3)});
+    render();return;
+  }
+  if(c.ans[BOT]!==undefined)return;
+  if(q.t==='l')v={self:R(2),guess:R(2)};
+  else if(q.t==='w')v={self:R(q.o.length),guess:R(q.o.length)};
+  else if(q.t==='b')v=S.players[R(2)].cid;
+  else if(q.t==='r')v=c.target===BOT?'done':3+R(3);
+  else if(q.t==='s')v=shuffle(q.o.map((_,i)=>i));
+  else if(q.t==='k')v=R(11);
+  else if(q.t==='m')v=q.o.map((_,i)=>i).filter(()=>Math.random()<.4);
+  apply(BOT,{k:'answer',v});render();
+}
 function host(size,rounds){
+  if(size==='bot')return hostBot(rounds);
   role='host';code=rid(5);S=newState(size,rounds);ui.screen='game';ui.err='';render();
   mqConnect(()=>{mq.subscribe(T()+'/up',{qos:1});broadcast()});
   clearInterval(beatTimer);beatTimer=setInterval(()=>broadcast(),15000);
@@ -787,6 +903,7 @@ function render(){
   else if(ph==='break')h+=viewBreak();
   else if(ph==='end')h+=viewEnd();
   $app.innerHTML=h;
+  scheduleBot();
   requestAnimationFrame(()=>document.querySelectorAll('.bar i[data-w]').forEach(el=>{setTimeout(()=>el.style.width=el.dataset.w+'%',60)}));
   const qrEl=document.getElementById('qr');
   if(qrEl&&ONLINE&&window.qrcode){const qr=qrcode(0,'M');qr.addData(joinUrl());qr.make();qrEl.innerHTML=qr.createSvgTag({cellSize:4,margin:0,scalable:true})}
@@ -826,12 +943,12 @@ function go(mode,jc){
 function alertBox(msg){let b=document.getElementById('ab');if(!b){b=document.createElement('div');b.id='ab';b.className='banner';$app.prepend(b)}b.textContent=msg}
 
 function renderSetup(){
-  const sizes=[2,3,4,5,6,7,8];
+  const sizes=[2,3,4,5,6,7,8,'bot'];
   $app.innerHTML=`<div class="top"><span><b style="color:var(--text)">Typisch Du</b></span></div>
     <h2>Wie viele spielen mit?</h2>
     <p class="mute">Dich mitgezählt. Zu zweit spielt ihr im Duo, ab drei als Gruppe.</p>
-    <div class="sizes">${sizes.map(n=>`<button class="size ${wantSize===n?'on':''}" onclick="wantSize=${n};render()">${n}<small>${n===2?'Duo':'Gruppe'}</small></button>`).join('')}</div>
-    <div class="card small">${wantSize===2
+    <div class="sizes">${sizes.map(n=>n==='bot'?`<button class="size ${wantSize==='bot'?'on':''}" onclick="wantSize='bot';render()">🤖<small>Gegen Bot</small></button>`:`<button class="size ${wantSize===n?'on':''}" onclick="wantSize=${n};render()">${n}<small>${n===2?'Duo':'Gruppe'}</small></button>`).join('')}</div>
+    <div class="card small">${wantSize==='bot'?'<b>Testmodus:</b> Du spielst allein gegen einen Bot, der zufällig antwortet. Ideal, um alle Fragetypen auszuprobieren. Kein Internet-Server nötig.':wantSize===2
       ?'<b>Duo:</b> Ihr tippt gegenseitig, was der andere wählt. Eine Stimme reicht, damit eine Rubrik ins Spiel kommt.'
       :'<b>Gruppe:</b> Live-Abstimmungen, wer am besten passt, und jede Runde steht jemand anderes im Rampenlicht. Rubriken kommen, wenn die Mehrheit sie will.'}</div>
     <h2 style="margin-top:22px">Wie viele Runden?</h2>
@@ -988,7 +1105,7 @@ function viewPlay(){
         h+=`<p class="mute" style="text-align:center">Du bist dran. Antworte laut. Die anderen bewerten danach, wie gut deine Antwort war.</p>`;
         h+=`<button class="btn" onclick="act({k:'answer',v:'done'})">Ich habe geantwortet</button>`;
       } else {
-        h+=`<p class="mute" style="text-align:center">${tn} antwortet laut. Hör gut zu und hak nach.</p>`;
+        h+=c.target===BOT?`<div class="card"><div class="small mute">Bot 🤖 antwortet:</div><div class="qtext" style="font-size:20px">«${esc(BOT_TEXT[c.n%BOT_TEXT.length])}»</div></div>`:`<p class="mute" style="text-align:center">${tn} antwortet laut. Hör gut zu und hak nach.</p>`;
         h+=`<div class="label">Wie gut war die Antwort? Ehrlich, berechtigt, sinnvoll?</div>`;
         h+=`<div class="sizes" style="grid-template-columns:repeat(5,1fr)">${[1,2,3,4,5].map(v=>`<button class="size ${ui.vote===v?'on':''}" onclick="ui.vote=${v};render()">${v}<small>${['naja','mau','ok','gut','top'][v-1]}</small></button>`).join('')}</div>`;
         h+=`<button class="btn" ${ui.vote?'':'disabled'} onclick="act({k:'answer',v:ui.vote})">Bewertung abgeben</button>`;
