@@ -611,7 +611,7 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()
 /* ============================================================
    ZUSTAND (der Host hält die Wahrheit)
    ============================================================ */
-let role=null, S=null, code=null, wantSize=2, wantRounds=1;
+let role=null, S=null, code=null, wantSize=2, wantRounds=1, wantRemote=false;
 let ui={screen:'start', picks:null, self:null, guess:null, vote:null, editing:false, err:'', conn:'ok', lastQ:null, tease:0};
 
 function newState(size,rounds){
@@ -805,9 +805,9 @@ function botStep(){
   else if(q.t==='m')v=q.o.map((_,i)=>i).filter(()=>Math.random()<.4);
   apply(BOT,{k:'answer',v});render();
 }
-function host(size,rounds){
+function host(size,rounds,remote){
   if(size==='bot')return hostBot(rounds);
-  role='host';code=rid(5);S=newState(size,rounds);ui.screen='game';ui.err='';render();
+  role='host';code=rid(5);S=newState(size,rounds);S.remote=!!remote;ui.screen='game';ui.err='';render();
   mqConnect(()=>{mq.subscribe(T()+'/up',{qos:1});broadcast()});
   clearInterval(beatTimer);beatTimer=setInterval(()=>broadcast(),15000);
 }
@@ -864,6 +864,7 @@ function nameP(viewer){
 }
 function fill(txt,viewer){
   const c=S.cur||{};
+  if(S.remote)txt=txt.replace('flüstere {O} ins Ohr','schreib {O}').replace('zeig allen das letzte Foto in deiner Galerie und erkläre es','beschreib das letzte Foto in deiner Galerie und erkläre es');
   const O=duo()?pname(partner(c.target||viewer).cid):pname(c.alt);
   return esc(txt).replace(/\{P\}/g,()=>esc(nameP(viewer)))
     .replace(/\{T\}/g,'<span class="target">'+esc(pname(c.target))+'</span>')
@@ -954,7 +955,12 @@ function renderSetup(){
     <h2 style="margin-top:22px">Wie viele Runden?</h2>
     <p class="mute">Eine Runde hat ${ROUND} Fragen. Nach jeder Runde gibt's einen Zwischenstand.</p>
     <div class="sizes" style="grid-template-columns:repeat(3,1fr)">${[1,2,3].map(n=>`<button class="size ${wantRounds===n?'on':''}" onclick="wantRounds=${n};render()">${n}<small>${n*ROUND} Fragen · ca. ${n*25} Min.</small></button>`).join('')}</div>
-    <button class="btn" onclick="host(wantSize,wantRounds)">Spiel erstellen</button>
+    ${wantSize==='bot'?'':`<h2 style="margin-top:22px">Wo spielt ihr?</h2>
+    <div class="sizes" style="grid-template-columns:1fr 1fr">
+      <button class="size ${!wantRemote?'on':''}" style="font-size:18px" onclick="wantRemote=false;render()">🛋️ Zusammen<small>am gleichen Ort</small></button>
+      <button class="size ${wantRemote?'on':''}" style="font-size:18px" onclick="wantRemote=true;render()">🌍 Online<small>jeder bei sich</small></button></div>
+    <p class="small mute">${wantRemote?'Online wird bei Rede-Fragen geschrieben statt laut gesprochen. Mit Videocall daneben wird es noch besser.':'Rede-Fragen werden laut beantwortet, die anderen bewerten am Handy.'}</p>`}
+    <button class="btn" onclick="host(wantSize,wantRounds,wantRemote)">Spiel erstellen</button>
     <button class="btn ghost" onclick="ui.screen='start';render()">Zurück</button>`;
 }
 
@@ -1101,10 +1107,18 @@ function viewPlay(){
   } else if(q.t==='r'){
     const tn=esc(pname(c.target));
     if(!c.revealed&&mine===undefined){
-      if(c.target===myCid){
+      if(c.target===myCid&&S.remote){
+        h+=`<p class="mute" style="text-align:center">Du bist dran. Schreib deine Antwort, die anderen bewerten sie danach.</p>
+          <textarea id="ft" maxlength="400" rows="4" placeholder="Deine Antwort …" oninput="ui.text=this.value;document.getElementById('ftb').disabled=!this.value.trim()" style="width:100%;font:inherit;font-size:18px;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg2);color:var(--text);resize:none">${esc(ui.text||'')}</textarea>
+          <button class="btn" id="ftb" ${ui.text&&ui.text.trim()?'':'disabled'} onclick="act({k:'answer',v:String(ui.text).slice(0,400)});ui.text=''">Antwort senden</button>`;
+      } else if(c.target===myCid){
         h+=`<p class="mute" style="text-align:center">Du bist dran. Antworte laut. Die anderen bewerten danach, wie gut deine Antwort war.</p>`;
         h+=`<button class="btn" onclick="act({k:'answer',v:'done'})">Ich habe geantwortet</button>`;
+      } else if(S.remote&&c.target!==BOT&&c.ans[c.target]===undefined){
+        h+=`<div class="waiting"><span class="dots">${tn} schreibt die Antwort</span></div>`;
       } else {
+        const said=c.ans[c.target];
+        if(S.remote&&typeof said==='string'&&said!=='done')h+=`<div class="card"><div class="small mute">${tn} antwortet:</div><div class="qtext" style="font-size:20px">«${esc(said)}»</div></div>`;
         h+=c.target===BOT?`<div class="card"><div class="small mute">Bot 🤖 antwortet:</div><div class="qtext" style="font-size:20px">«${esc(BOT_TEXT[c.n%BOT_TEXT.length])}»</div></div>`:`<p class="mute" style="text-align:center">${tn} antwortet laut. Hör gut zu und hak nach.</p>`;
         h+=`<div class="label">Wie gut war die Antwort? Ehrlich, berechtigt, sinnvoll?</div>`;
         h+=`<div class="sizes" style="grid-template-columns:repeat(5,1fr)">${[1,2,3,4,5].map(v=>`<button class="size ${ui.vote===v?'on':''}" onclick="ui.vote=${v};render()">${v}<small>${['naja','mau','ok','gut','top'][v-1]}</small></button>`).join('')}</div>`;
@@ -1113,6 +1127,8 @@ function viewPlay(){
     } else if(!c.revealed){
       h+=waitMsg();
     } else {
+      const said=c.ans[c.target];
+      if(S.remote&&typeof said==='string'&&said!=='done')h+=`<div class="card"><div class="small mute">${tn} hat geantwortet:</div><div class="qtext" style="font-size:20px">«${esc(said)}»</div></div>`;
       const raters=others(c.target), vals=raters.map(p=>+c.ans[p.cid]).filter(v=>v>=1&&v<=5);
       const avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:0;
       h+=`<div class="card" style="text-align:center"><div class="small mute">Bewertung für ${tn}</div><div class="stat">${avg.toFixed(1).replace('.0','')} / 5</div><div style="font-size:24px;letter-spacing:4px">${'★'.repeat(Math.round(avg))}<span class="mute">${'★'.repeat(5-Math.round(avg))}</span></div></div>`;
