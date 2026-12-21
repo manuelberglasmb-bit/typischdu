@@ -176,19 +176,19 @@ const Q=[
 {t:'l',c:'tiefe',r:ALL,a:'Du weisst, wie viele Jahre du noch hast',b:'Du weisst, wie du einmal stirbst'},
 {t:'l',c:'tiefe',r:ALL,a:'Ein spannendes Leben, das dich nie ganz zufrieden macht',b:'Ein ruhiges Leben, mit dem du immer zufrieden bist'},
 {t:'l',c:'tiefe',r:ALL,a:'Du machst den grössten Fehler deines Lebens ungeschehen, verlierst aber alles Gute, das daraus entstanden ist',b:'Alles bleibt, wie es ist, Fehler inklusive'},
-{t:'l',c:'tiefe',r:ALL,a:'{P} sagt dir einmal ehrlich, was er oder sie über deine grösste Schwäche denkt',b:'{P} sagt es dir nie, und du fragst dich für immer'},
+{t:'l',c:'tiefe',r:ALL,a:'{P} sagt dir einmal ganz ehrlich, was deine grösste Schwäche ist',b:'{P} sagt es dir nie, und du fragst dich für immer'},
 {t:'l',c:'tiefe',r:ALL,a:'{P} verzeiht dir alles, vergisst aber nichts',b:'{P} vergisst alles, hat dir aber nie verziehen'},
 // Moral
 {t:'l',c:'moral',r:ALL,a:'Du siehst, wie der Partner einer guten Freundin fremdgeht, und sagst es ihr',b:'Du sagst nichts und hoffst, dass es nie rauskommt'},
 {t:'l',c:'moral',r:ALL,a:'Du bewahrst {P} mit einer Lüge vor einer grossen Enttäuschung',b:'Du sagst {P} die Wahrheit und bist dabei, wenn es wehtut'},
 {t:'l',c:'moral',r:ALL,a:'Eine Million Franken, aber {P} hält dich danach für käuflich',b:'Kein Geld, und {P} erfährt nie, dass du die Chance hattest'},
-{t:'l',c:'moral',r:ALL,a:'{P} findet heraus, dass du über etwas Wichtiges gelogen hast',b:'{P} findet heraus, dass du hinter seinem oder ihrem Rücken über ihn oder sie geredet hast'},
+{t:'l',c:'moral',r:ALL,a:'{P} findet heraus, dass du über etwas Wichtiges gelogen hast',b:'{P} findet heraus, dass du hinter dem Rücken von {P} gelästert hast'},
 // Wir
 {t:'l',c:'wir',r:['paar'],a:'{P} hat dich einmal betrogen und nimmt es mit ins Grab',b:'{P} beichtet es dir am Abend vor eurer Hochzeit'},
 {t:'l',c:'wir',r:WIR,a:'Euren schönsten gemeinsamen Tag nochmals zum ersten Mal erleben',b:'Euer schlimmster Streit hat nie stattgefunden'},
 {t:'l',c:'wir',r:['paar'],a:'{P} gibt für dich den Traumjob auf, und du merkst die Reue',b:'{P} nimmt den Job an, und ihr seht euch nur alle drei Monate'},
 // Knistern
-{t:'l',c:'flirt',r:NOFAM,a:'{P} sagt dir genau, was ihn oder sie an dir anzieht',b:'{P} zeigt es dir, ohne ein Wort'},
+{t:'l',c:'flirt',r:NOFAM,a:'{P} sagt dir genau, was an dir anziehend ist',b:'{P} zeigt es dir, ohne ein Wort'},
 {t:'l',c:'flirt',r:NOFAM,a:'Ein Abend mit {P}, an dem ihr nur flirtet und nichts passiert',b:'Ein Kuss mit {P}, und danach redet ihr nie darüber'},
 // Dunkle Geheimnisse
 {t:'l',c:'dunkel',r:NOFAM,a:'{P} erfährt dein peinlichstes Geheimnis',b:'{P} erfährt dein unmoralischstes Geheimnis'},
@@ -199,7 +199,7 @@ const Q=[
 {t:'l',c:'heiss',r:NOFAM,a:'{P} sagt dir offen, was du im Bett besser machen könntest',b:'{P} sagt dir nur, was du schon perfekt machst'},
 {t:'l',c:'heiss',r:NOFAM,a:'{P} schreibt dir schon am Morgen, was heute Abend passiert',b:'{P} sagt den ganzen Tag nur: «Wart\'s ab»'},
 // Kein Limit
-{t:'l',c:'versaut',r:NOFAM,a:'{P} erfährt, woran du denkst, wenn du alleine bist',b:'Du erfährst, woran {P} denkt, wenn er oder sie alleine ist'},
+{t:'l',c:'versaut',r:NOFAM,a:'{P} erfährt, woran du denkst, wenn du alleine bist',b:'Du erfährst, woran {P} alleine denkt'},
 {t:'l',c:'versaut',r:NOFAM,a:'Mit {P} an einem Ort, wo man erwischt werden könnte',b:'Mit verbundenen Augen, und {P} entscheidet alles'},
 {t:'l',c:'versaut',r:NOFAM,a:'{P} trägt heute unter der Kleidung nur, was du aussuchst',b:'{P} flüstert dir den ganzen Abend Unanständiges ins Ohr'},
 
@@ -383,8 +383,8 @@ const Q=[
 {t:'l',c:'lachen',r:ALL,d:1,a:'{P} liest an deiner Hochzeit deine alten Tagebücher vor',b:'{P} zeigt an deiner Hochzeit deine alten Profilbilder'},
 {t:'l',c:'lachen',r:ALL,d:1,a:'Ein Jahr lang sagt {P} bei jedem Telefonat, dass du komisch klingst',b:'Ein Jahr lang korrigiert {P} jede deiner Nachrichten öffentlich'},
 {t:'l',c:'lachen',r:ALL,d:1,a:'Du darfst nie mehr Ferien planen, {P} überrascht dich immer',b:'Du planst alle Ferien von {P}, und es darf nie reklamiert werden'},
-{t:'l',c:'kennen',r:ALL,d:1,a:'{P} kennt jede Lüge, die du je erzählt hast',b:'{P} kennt jeden Gedanken, den du über ihn oder sie je hattest'},
-{t:'l',c:'kennen',r:ALL,d:2,a:'Du lernst {P} so kennen, wie er oder sie mit 16 war',b:'Du lernst {P} so kennen, wie er oder sie mit 70 sein wird'},
+{t:'l',c:'kennen',r:ALL,d:1,a:'{P} kennt jede Lüge, die du je erzählt hast',b:'{P} kennt jeden Gedanken, den du je über {P} hattest'},
+{t:'l',c:'kennen',r:ALL,d:2,a:'Du lernst {P} mit 16 kennen',b:'Du lernst {P} mit 70 kennen'},
 {t:'l',c:'alltag',r:ALL,d:1,a:'Eine Woche mit {P} in einer Berghütte ohne Strom',b:'Eine Woche mit {P} in einem Luxushotel, aber ihr dürft nicht raus'},
 {t:'l',c:'alltag',r:ALL,d:1,a:'{P} kocht ein Jahr lang für dich, aber immer dasselbe',b:'Du kochst ein Jahr lang für {P}, und {P} bewertet jeden Teller'},
 {t:'l',c:'tiefe',r:ALL,d:3,a:'Du weisst, was die Menschen an deiner Beerdigung sagen werden',b:'Du weisst, wer alles kommen wird'},
@@ -664,7 +664,8 @@ function nextQuestion(){
   const q=cand[Math.floor(Math.random()*cand.length)];
   S.used.push(q.id); S.lastType=q.t;
   const n=S.players.length;
-  const target=S.players[S.turn%n].cid; S.turn++;
+  let target=S.players[S.turn%n].cid; S.turn++;
+  if(S.bot&&q.t==='r')target=BOT;
   const alts=others(target); const alt=alts[Math.floor(Math.random()*alts.length)].cid;
   const cnt=S.players.filter(p=>(S.picks[p.cid]||[]).includes(q.c)).length;
   S.cur={id:q.id,n:qn,ans:{},v2:{},revealed:false,wanted:cnt,target,alt};
@@ -685,6 +686,11 @@ function apply(cid,a){
       break;
     case 'answer':{
       const c=S.cur;if(!c||c.revealed||c.stage==='vote')break;
+      if(memoMode(c)){
+        c.ans[cid]=a.v==='memo'?'memo':String(a.v||'').slice(0,400);
+        if(S.players.every(p=>c.ans[p.cid]!==undefined)){c.stage='vote';c.order=shuffle(S.players.map(p=>p.cid))}
+        break;
+      }
       if(Q[c.id].t==='f'){
         c.ans[cid]=String(a.v||'').trim().slice(0,140)||'…';
         if(S.players.every(p=>c.ans[p.cid]!==undefined)){c.stage='vote';c.order=shuffle(S.players.map(p=>p.cid))}
@@ -771,10 +777,94 @@ function mqConnect(onUp){
   mq.on('error',e=>{ui.err='Keine Verbindung zum Spielserver ('+(e&&e.message||'Fehler')+'). Internet prüfen.';render()});
   mq.on('message',(topic,buf)=>{let m;try{m=JSON.parse(buf.toString())}catch(e){return}
     if(role==='host'&&topic===T()+'/up')onHostData(m);
-    if(role==='guest'&&topic===T()+'/state')onGuestState(m);});
+    if(role==='guest'&&topic===T()+'/state')onGuestState(m);
+    if(topic===T()+'/audio'&&m&&m.cid&&m.data){(AUDIO[m.n]=AUDIO[m.n]||{})[m.cid]={mime:m.mime,data:m.data};render()}});
 }
 const BOT='BOT';
-const BOT_TEXT=['Pizza um drei Uhr nachts','Zu ehrlich für diese Welt','Kein Kommentar 😏','Das bleibt unter uns','Chaos, aber mit Stil','Mehr Schlaf, weniger Drama','Frag mich nach dem dritten Glas','Ich bin nur ein Bot, aber ich fühle das'];
+const MEMO_SEC=25, AUDIO={};
+const memoMode=c=>!!(S&&S.remote&&!S.bot&&c&&Q[c.id]&&Q[c.id].t==='r');
+let rec=null;
+async function startMemo(){
+  if(rec)return;
+  const n=S.cur.n;
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    const mime=['audio/webm;codecs=opus','audio/mp4','audio/webm'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))||'';
+    const mr=new MediaRecorder(stream,mime?{mimeType:mime,audioBitsPerSecond:16000}:{audioBitsPerSecond:16000});
+    const chunks=[];mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+    rec={mr,stream,left:MEMO_SEC,n};
+    mr.onstop=()=>{
+      stream.getTracks().forEach(t=>t.stop());
+      const blob=new Blob(chunks,{type:mr.mimeType||mime||'audio/webm'});
+      const fr=new FileReader();
+      fr.onload=()=>{
+        const data=fr.result; (AUDIO[n]=AUDIO[n]||{})[myCid]={mime:blob.type,data};
+        if(mq&&mq.connected)mq.publish(T()+'/audio',JSON.stringify({cid:myCid,n,mime:blob.type,data}),{qos:1});
+        rec=null; act({k:'answer',v:'memo'});
+      };
+      fr.readAsDataURL(blob);
+    };
+    mr.start();
+    rec.timer=setInterval(()=>{if(!rec)return;rec.left--;const el=document.getElementById('recleft');if(el)el.textContent=rec.left;
+      const bar=document.getElementById('recbar');if(bar)bar.style.width=((MEMO_SEC-rec.left)/MEMO_SEC*100)+'%';
+      if(rec.left<=0){clearInterval(rec.timer);rec.mr.stop()}},1000);
+    render();
+  }catch(e){ui.noMic=true;alertBox('Kein Mikrofon-Zugriff. Du kannst stattdessen schreiben.');render()}
+}
+function playAll(){document.querySelectorAll('audio.memo').forEach(a=>{try{a.currentTime=0;a.play()}catch(e){}})}
+function viewMemo(c,q){
+  let h='';const others_=others(myCid);
+  if(c.stage!=='vote'&&!c.revealed){
+    if(c.ans[myCid]!==undefined){
+      const open=S.players.filter(p=>c.ans[p.cid]===undefined);
+      return `<div class="waiting">Deine Antwort ist im Kasten. <span class="dots">${open.length===1?esc(open[0].name)+' nimmt noch auf':'Noch '+open.length+' am Aufnehmen'}</span></div>`+people({done:p=>c.ans[p.cid]!==undefined});
+    }
+    if(rec&&rec.n===c.n){
+      return `<div class="card" style="text-align:center"><div class="small mute">🔴 Aufnahme läuft, genau ${MEMO_SEC} Sekunden</div><div class="stat" id="recleft">${rec.left}</div><div class="track"><i id="recbar" style="width:${(MEMO_SEC-rec.left)/MEMO_SEC*100}%"></i></div></div>
+        <p class="small mute" style="text-align:center">Rede einfach los. Die Aufnahme stoppt von selbst.</p>`;
+    }
+    if(ui.noMic){
+      return `<textarea id="ft" maxlength="400" rows="4" placeholder="Deine Antwort …" oninput="ui.text=this.value;document.getElementById('ftb').disabled=!this.value.trim()" style="width:100%;font:inherit;font-size:18px;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg2);color:var(--text);resize:none">${esc(ui.text||'')}</textarea>
+        <button class="btn" id="ftb" ${ui.text&&ui.text.trim()?'':'disabled'} onclick="act({k:'answer',v:String(ui.text).slice(0,400)});ui.text=''">Antwort senden</button>`;
+    }
+    return `<p class="mute" style="text-align:center">Alle beantworten die Frage gleichzeitig als Sprachmemo. Genau ${MEMO_SEC} Sekunden, dann werden die Antworten gleichzeitig abgespielt.</p>
+      <button class="btn" onclick="startMemo()">🎙️ Aufnahme starten (${MEMO_SEC} Sek.)</button>
+      <button class="link" style="display:block;margin:10px auto 0" onclick="ui.noMic=true;render()">Lieber schreiben</button>`;
+  }
+  const audioOf=id=>(AUDIO[c.n]||{})[id];
+  const card=id=>{const a=c.ans[id];const au=audioOf(id);
+    return a==='memo'?(au?`<audio class="memo" controls preload="auto" onended="render()" src="${au.data}" style="width:100%;margin-top:8px"></audio>`:'<div class="small mute"><span class="dots">Memo wird geladen</span></div>')
+      :`<div class="qtext" style="font-size:19px">«${esc(a)}»</div>`};
+  if(!c.revealed){
+    if(c.v2[myCid]===undefined){
+      if(duo()){
+        const o=partner(myCid);
+        h+=`<div class="card"><div class="small mute">Die Antwort von ${esc(o.name)}</div>${card(o.cid)}</div>`;
+        if(c.ans[o.cid]==='memo')h+=`<button class="btn ghost" onclick="playAll()">▶️ Abspielen</button>`;
+        h+=`<div class="label">Wie geil fandest du die Antwort?</div><div class="sizes" style="grid-template-columns:repeat(5,1fr)">${[1,2,3,4,5].map(v=>`<button class="size ${ui.vote===v?'on':''}" onclick="ui.vote=${v};render()">${v}<small>${['naja','mau','ok','geil','mega'][v-1]}</small></button>`).join('')}</div>
+          <button class="btn" ${ui.vote?'':'disabled'} onclick="act({k:'vote2',v:ui.vote})">Bewerten</button>`;
+      } else {
+        h+=`<button class="btn ghost" onclick="playAll()">▶️ Alle abspielen</button><div class="label">Welche Antwort war die geilste?</div>`;
+        h+=others_.map(p=>`<div class="card ${ui.vote===p.cid?'':''}" style="${ui.vote===p.cid?'border-color:var(--hot)':''}"><div class="small mute">${esc(p.name)}</div>${card(p.cid)}<button class="btn small ghost" style="margin-top:8px" onclick="ui.vote='${p.cid}';render()">${ui.vote===p.cid?'✓ Gewählt':'Diese wählen'}</button></div>`).join('');
+        h+=`<button class="btn" ${ui.vote?'':'disabled'} onclick="act({k:'vote2',v:ui.vote})">Abstimmen</button>`;
+      }
+    } else {
+      const open=S.players.filter(p=>c.v2[p.cid]===undefined);
+      h+=`<div class="waiting"><span class="dots">Noch ${open.length} am Bewerten</span></div>`+people({done:p=>c.v2[p.cid]!==undefined});
+    }
+    return h;
+  }
+  if(duo()){
+    h+=S.players.map(p=>{const st=c.v2[partner(p.cid).cid];return `<div class="card"><div class="small mute">${esc(p.name)}</div>${card(p.cid)}<div style="color:var(--gold);margin-top:6px">${'★'.repeat(st)}<span class="mute">${'★'.repeat(5-st)}</span></div></div>`}).join('');
+  } else {
+    const votes={};S.players.forEach(p=>{const v=c.v2[p.cid];votes[v]=(votes[v]||0)+1});
+    const sorted=S.players.slice().sort((a,b)=>(votes[b.cid]||0)-(votes[a.cid]||0));
+    h+=`<div class="verdict">Geilste Antwort: ${esc(sorted[0].name)}!</div>`;
+    h+=sorted.map(p=>`<div class="bar"><i data-w="${(votes[p.cid]||0)/(S.players.length-1)*100}"></i><div class="in"><span>${esc(p.name)}</span><span>${votes[p.cid]||0}</span></div></div>`).join('');
+  }
+  return h+nextBtn(c);
+}
+const BOT_TEXT=['Puh. Das sage ich nur unter vier Augen.','Ehrlich? Mehr, als ich zugeben will.','Das bleibt unter uns 😏','Gute Frage. Ich passe mit Stil.','Frag mich das nach dem dritten Glas.','Ich bin nur ein Bot, aber das hat gesessen.','Darüber denke ich öfter nach, als du glaubst.','Kurz gesagt: Ja. Lang gesagt: auch ja.'];
 function hostBot(rounds){
   role='host';code='BOT';S=newState(2,rounds);S.bot=true;
   S.players.push({cid:BOT,name:'Bot 🤖'});S.phase='rel';ui.screen='game';ui.err='';render();
@@ -808,7 +898,7 @@ function botStep(){
 function host(size,rounds,remote){
   if(size==='bot')return hostBot(rounds);
   role='host';code=rid(5);S=newState(size,rounds);S.remote=!!remote;ui.screen='game';ui.err='';render();
-  mqConnect(()=>{mq.subscribe(T()+'/up',{qos:1});broadcast()});
+  mqConnect(()=>{mq.subscribe(T()+'/up',{qos:1});mq.subscribe(T()+'/audio',{qos:1});broadcast()});
   clearInterval(beatTimer);beatTimer=setInterval(()=>broadcast(),15000);
 }
 function onHostData(m){
@@ -835,7 +925,7 @@ function broadcast(){
 function join(c){
   role='guest';code=c.toUpperCase();S=null;ui.screen='game';ui.err='';ui.conn='connecting';render();
   mqConnect(()=>{
-    mq.subscribe(T()+'/state',{qos:1});
+    mq.subscribe(T()+'/state',{qos:1});mq.subscribe(T()+'/audio',{qos:1});
     sendHello();clearInterval(helloTimer);helloTimer=setInterval(()=>{if(!S||!S.players.some(p=>p.cid===myCid))sendHello()},3000);
     clearTimeout(foundTimer);foundTimer=setTimeout(()=>{if(!S){ui.err='Kein Spiel mit dem Code '+code+' gefunden. Stimmt der Code, und ist das Spiel beim Gastgeber noch offen?';render()}},12000);
   });
@@ -865,9 +955,11 @@ function nameP(viewer){
 function fill(txt,viewer){
   const c=S.cur||{};
   if(S.remote)txt=txt.replace('flüstere {O} ins Ohr','schreib {O}').replace('zeig allen das letzte Foto in deiner Galerie und erkläre es','beschreib das letzte Foto in deiner Galerie und erkläre es');
-  const O=duo()?pname(partner(c.target||viewer).cid):pname(c.alt);
+  const memo=memoMode(c);
+  const tgt=memo?viewer:c.target;
+  const O=duo()?pname(partner(tgt||viewer).cid):pname(memo?(viewer===c.alt?c.target:c.alt):c.alt);
   return esc(txt).replace(/\{P\}/g,()=>esc(nameP(viewer)))
-    .replace(/\{T\}/g,'<span class="target">'+esc(pname(c.target))+'</span>')
+    .replace(/\{T\}/g,'<span class="target">'+esc(pname(tgt))+'</span>')
     .replace(/\{O\}/g,esc(O));
 }
 function avatar(p,opts={}){
@@ -884,6 +976,8 @@ function render(){
   // Nicht neu zeichnen, während jemand tippt (sonst schliesst sich die Tastatur)
   const ae=document.activeElement;
   if(ae&&ae.id==='ft'&&S&&S.cur&&ui.typingKey===S.cur.n+(S.cur.stage||'')&&S.phase==='play')return;
+  const playing=[...document.querySelectorAll('audio.memo')].some(x=>!x.paused&&!x.ended);
+  if(playing&&S&&S.cur&&ui.typingKey===S.cur.n+(S.cur.stage||'')&&S.phase==='play')return;
   if(S&&S.cur)ui.typingKey=S.cur.n+(S.cur.stage||'');
   if(ui.screen==='start')return renderStart();
   if(ui.screen==='setup')return renderSetup();
@@ -959,7 +1053,7 @@ function renderSetup(){
     <div class="sizes" style="grid-template-columns:1fr 1fr">
       <button class="size ${!wantRemote?'on':''}" style="font-size:18px" onclick="wantRemote=false;render()">🛋️ Zusammen<small>am gleichen Ort</small></button>
       <button class="size ${wantRemote?'on':''}" style="font-size:18px" onclick="wantRemote=true;render()">🌍 Online<small>jeder bei sich</small></button></div>
-    <p class="small mute">${wantRemote?'Online wird bei Rede-Fragen geschrieben statt laut gesprochen. Mit Videocall daneben wird es noch besser.':'Rede-Fragen werden laut beantwortet, die anderen bewerten am Handy.'}</p>`}
+    <p class="small mute">${wantRemote?'Online beantworten bei Rede-Fragen alle gleichzeitig mit einem Sprachmemo von 25 Sekunden. Danach hört ihr euch die Antworten an und bewertet sie.':'Rede-Fragen werden laut beantwortet, die anderen bewerten am Handy.'}</p>`}
     <button class="btn" onclick="host(wantSize,wantRounds,wantRemote)">Spiel erstellen</button>
     <button class="btn ghost" onclick="ui.screen='start';render()">Zurück</button>`;
 }
@@ -1029,7 +1123,7 @@ function viewWaitPicks(){
 function viewPlay(){
   const c=S.cur; if(!c)return `<div class="waiting">Keine passenden Fragen mehr.</div>`;
   const q=Q[c.id], rub=RUBRICS.find(r=>r.id===q.c), n=S.players.length;
-  if(ui.lastQ!==c.n+(c.stage||'')){ui.lastQ=c.n+(c.stage||'');ui.self=null;ui.guess=null;ui.vote=null;ui.order=null;ui.scale=null;ui.marks=null;if(!c.stage)ui.text=''}
+  if(ui.lastQ!==c.n+(c.stage||'')){ui.lastQ=c.n+(c.stage||'');ui.self=null;ui.guess=null;ui.vote=null;ui.order=null;ui.scale=null;ui.marks=null;if(!c.stage){ui.text='';ui.noMic=false}}
   const inR=S.done%ROUND+1, myPts=S.pts[myCid]||0;
   const rank=1+S.players.filter(p=>(S.pts[p.cid]||0)>myPts).length;
   const w8=weights(), spicyOn=SPICY.some(r=>w8[r])&&S.rel!=='familie', toSpicy=SPICY_FROM-c.n;
@@ -1039,7 +1133,7 @@ function viewPlay(){
   if(S.jokerBy&&S.jokerBy.n<c.n)h+=`<div class="announce">🃏 ${esc(S.jokerBy.name)} hat einen Joker gezogen. Neue Frage!</div>`;
   if(c.announce)h+=`<div class="announce">🔥 Ab jetzt wird's spicy. ${duo()?(c.wanted>1?'Ihr wolltet das beide.':'Einer von euch wollte das …'):c.wanted+' von '+n+' wollten das. Wer wohl?'}</div>`;
   const spot=(!duo()&&(q.t==='l'||q.t==='w'))||['s','k','m'].includes(q.t)||(q.t==='f'&&q.qs);
-  h+=`<div class="card qcard"><div class="qtype">${TYPE_LABEL[q.t]} · ${esc(rub.name)}</div>`;
+  h+=`<div class="card qcard"><div class="qtype">${memoMode(c)?'Sprachmemo':TYPE_LABEL[q.t]} · ${esc(rub.name)}</div>`;
   if(spot)h+=`<div class="small" style="margin-top:6px">Im Rampenlicht: <span class="target">${esc(pname(c.target))}</span></div>`;
   h+=q.t==='l'?`<div class="qtext">Lieber …</div>`:`<div class="qtext">${fill(q.qs&&myCid===c.target?q.qs:q.q,myCid)}</div>`;
   h+=`<div class="wanted">Frage ${c.n} · ${duo()?(c.wanted>1?'von euch beiden gewünscht':'von einem von euch gewünscht'):'von '+c.wanted+' von '+n+' gewünscht'}</div></div>`;
@@ -1055,7 +1149,9 @@ function viewPlay(){
       if(duo()){
         const o=partner(myCid);
         h+=`<div class="label">Du – was nimmst du?</div>`+opts.map((t,i)=>mkOpt(t,i,'self',myCid)).join('');
-        h+=`<div class="label">Und was nimmt ${esc(o.name)}? Tipp!</div>`+opts.map((t,i)=>mkOpt(t,i,'guess',o.cid)).join('');
+        h+=`<div class="label">Und was nimmt ${esc(o.name)}? Tipp!</div>`+(q.t==='l'
+          ?`<div style="display:flex;gap:10px">${['Die erste','Die zweite'].map((t,i)=>`<button class="opt ${ui.guess===i?'sel':''}" style="text-align:center" onclick="ui.guess=${i};render()">${t}</button>`).join('')}</div>`
+          :opts.map((t,i)=>mkOpt(t,i,'guess',o.cid)).join(''));
         h+=`<button class="btn" ${ui.self!=null&&ui.guess!=null?'':'disabled'} onclick="act({k:'answer',v:{self:ui.self,guess:ui.guess}})">Geheim abschicken</button>`;
       } else if(q.t==='w'&&myCid!==c.target){
         h+=`<div class="label">Was antwortet ${esc(pname(c.target))}? Tipp!</div>`+opts.map((t,i)=>mkOpt(t,i,'guess',c.target)).join('');
@@ -1104,6 +1200,8 @@ function viewPlay(){
     h+=viewFree(c,q,waitMsg);
   } else if(q.t==='s'||q.t==='k'||q.t==='m'){
     h+=viewTarget(c,q,waitMsg);
+  } else if(memoMode(c)){
+    h+=viewMemo(c,q);
   } else if(q.t==='r'){
     const tn=esc(pname(c.target));
     if(!c.revealed&&mine===undefined){
