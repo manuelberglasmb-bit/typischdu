@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Typisch Du</title>
+<meta name="theme-color" content="#1b1024">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<style>
+:root{
+  --bg:#1b1024; --bg2:#26172f; --card:#2f1d3a; --line:#4a3155;
+  --text:#fbefe4; --mute:#bfa9bd; --hot:#ff5a5f; --hot2:#ff9a6b; --mint:#5ee0b0; --gold:#ffd166;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:"Bricolage Grotesque",system-ui,sans-serif;min-height:100%}
+body{background:radial-gradient(120% 60% at 50% -10%,#3b1d45 0%,var(--bg) 60%) fixed}
+#app{max-width:520px;margin:0 auto;padding:20px 18px calc(28px + env(safe-area-inset-bottom));min-height:100vh;display:flex;flex-direction:column}
+h1{font-size:44px;line-height:.95;margin:8px 0 6px;font-weight:800;letter-spacing:-1.5px}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--hot),var(--hot2));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:26px;line-height:1.1;margin:6px 0 10px;font-weight:800;letter-spacing:-.5px}
+p{line-height:1.45}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;font-size:14px;color:var(--mute)}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--bg2);border:1px solid var(--line);padding:6px 11px;border-radius:999px;font-size:13px;color:var(--text)}
+input[type=text]{width:100%;font:inherit;font-size:20px;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg2);color:var(--text);outline:none}
+input[type=text]:focus{border-color:var(--hot)}
+.btn{display:block;width:100%;font:inherit;font-weight:700;font-size:18px;padding:16px;border-radius:16px;border:0;background:linear-gradient(90deg,var(--hot),var(--hot2));color:#1b1024;cursor:pointer;margin-top:12px}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.ghost{background:transparent;color:var(--text);border:1.5px solid var(--line)}
+.btn.small{font-size:15px;padding:11px;width:auto;display:inline-block;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;margin:10px 0}
+.qcard{position:relative;padding:24px 20px 22px}
+.qtype{font-size:13px;text-transform:uppercase;letter-spacing:1.5px;color:var(--hot2);font-weight:700}
+.qtext{font-size:24px;line-height:1.2;font-weight:700;margin:10px 0 4px}
+.wanted{font-size:12px;color:var(--mute);margin-top:8px}
+.opt{display:block;width:100%;text-align:left;font:inherit;font-size:17px;padding:15px 16px;margin:8px 0;border-radius:14px;background:var(--bg2);border:1.5px solid var(--line);color:var(--text);cursor:pointer}
+.opt.sel{border-color:var(--hot);background:#3a1c2e}
+.opt.ab{min-height:64px}
+.or{text-align:center;color:var(--mute);font-size:13px;margin:-2px 0}
+.label{font-size:14px;font-weight:700;margin:16px 0 2px;color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.chip{font:inherit;font-size:16px;padding:10px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg2);color:var(--text);cursor:pointer}
+.chip.on{background:var(--hot);border-color:var(--hot);color:#1b1024;font-weight:700}
+.chip.spicy.on{background:linear-gradient(90deg,#ff3d6e,#ff7a45);border-color:#ff3d6e}
+.group{margin:14px 0}
+.group h3{margin:0;font-size:15px;color:var(--mute);font-weight:600}
+.code{font-size:52px;font-weight:800;letter-spacing:8px;text-align:center;margin:6px 0}
+.qr{display:flex;justify-content:center;margin:10px 0}
+.qr svg{width:180px;height:180px;background:#fff;border-radius:14px;padding:8px}
+.reveal-line{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:16px}
+.reveal-line:first-child{border-top:0}
+.hit{color:var(--mint);font-weight:700}
+.miss{color:var(--hot);font-weight:700}
+.bar{min-height:46px;border-radius:12px;background:var(--bg2);overflow:hidden;margin:8px 0;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,var(--hot),var(--hot2));transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.bar .in{position:relative;display:flex;justify-content:space-between;gap:10px;padding:12px 14px;font-weight:700}
+.bar .who{display:block;font-weight:400;font-size:13px;opacity:.85;margin-top:2px}
+.verdict{text-align:center;font-size:21px;font-weight:800;margin:12px 0 2px}
+.announce{background:linear-gradient(90deg,#4a1530,#4a2615);border:1px solid #7a2b3c;border-radius:16px;padding:12px 14px;font-weight:700;margin:6px 0;animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:scale(1);opacity:1}}
+.waiting{text-align:center;color:var(--mute);margin:18px 0;font-size:16px}
+.dots::after{content:"";animation:dots 1.4s infinite}
+@keyframes dots{0%{content:""}33%{content:"."}66%{content:".."}100%{content:"..."}}
+.joker{font:inherit;font-size:14px;background:transparent;border:1.5px dashed var(--gold);color:var(--gold);border-radius:999px;padding:8px 13px;cursor:pointer}
+.joker:disabled{opacity:.35;cursor:default}
+.foot{margin-top:auto;padding-top:18px;display:flex;gap:10px;justify-content:space-between;align-items:center}
+.link{background:none;border:0;color:var(--mute);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;padding:6px 0}
+.check{display:flex;gap:12px;align-items:flex-start;margin:14px 0;font-size:16px;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--hot);margin-top:1px}
+.banner{background:#5a1d22;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:15px}
+.rels{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.rel{font:inherit;text-align:left;padding:16px 14px;border-radius:16px;background:var(--bg2);border:1.5px solid var(--line);color:var(--text);cursor:pointer}
+.rel strong{display:block;font-size:18px}
+.rel span{font-size:13px;color:var(--mute)}
+.stat{font-size:40px;font-weight:800;text-align:center;margin:4px 0}
+.target{display:inline-block;background:var(--hot);color:#1b1024;border-radius:8px;padding:0 6px}
+.sizes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.size{font:inherit;font-size:26px;font-weight:800;padding:16px 0;border-radius:16px;background:var(--bg2);border:1.5px solid var(--line);color:var(--text);cursor:pointer}
+.size small{display:block;font-size:12px;font-weight:600;color:var(--mute)}
+.size.on{background:var(--hot);border-color:var(--hot);color:#1b1024}
+.size.on small{color:#1b1024}
+/* Spielerliste & Avatare */
+.people{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:14px 0}
+.person{display:flex;flex-direction:column;align-items:center;gap:6px;width:64px;font-size:13px;text-align:center}
+.av{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;color:#1b1024;position:relative}
+.av.empty{background:transparent;border:2px dashed var(--line);color:var(--mute)}
+.av .ok{position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:var(--mint);color:#1b1024;font-size:13px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg)}
+.person.wait .av{opacity:.45}
+.av.pulse{animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,90,95,.5)}50%{box-shadow:0 0 0 8px rgba(255,90,95,0)}}
+.steps{counter-reset:s;margin:6px 0 0;padding:0;list-style:none}
+.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;padding:9px 0;font-size:15px;line-height:1.35}
+.steps li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:var(--bg2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:var(--hot2)}
+.prog{margin:0 0 6px}
+.prog .row2{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-bottom:6px}
+.prog .row2 b{color:var(--text)}
+.track{height:8px;border-radius:99px;background:var(--bg2);overflow:hidden}
+.track i{display:block;height:100%;background:linear-gradient(90deg,var(--hot),var(--hot2));border-radius:99px;transition:width .6s}
+.gain{text-align:center;font-weight:800;color:var(--mint);font-size:18px;margin-top:10px;animation:pop .5s ease}
+.board .reveal-line{align-items:center}
+.medal{display:inline-block;width:28px}
+.titles{display:grid;gap:10px;margin:10px 0}
+.title{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.title b{display:block;font-size:17px}
+.title span{font-size:13px;color:var(--mute)}
+.teaser{font-size:20px;font-weight:700;line-height:1.25;margin:6px 0;min-height:50px;animation:pop .5s ease}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ============================================================
+   BEZIEHUNGEN & RUBRIKEN
+   ============================================================ */
+const ALL=['kennenlernen','bekannte','freunde','beste','paar','plus','familie'];
+const NOFAM=['kennenlernen','bekannte','freunde','beste','paar','plus'];
+const WIR=['freunde','beste','paar','plus','familie'];
+const NAH=['paar','plus'];
+
+const RELS=[
+  {id:'kennenlernen',name:'Kennenlernen',sub:'Date, neu, gespannt',duo:true},
+  {id:'bekannte',name:'Bekannte',sub:'Man kennt sich halb',duo:true},
+  {id:'freunde',name:'Freunde',sub:'Gute Freundschaft',duo:true},
+  {id:'beste',name:'Beste Freunde',sub:'Keine Geheimnisse',duo:true},
+  {id:'paar',name:'Paar',sub:'Ihr seid zusammen',duo:true},
+  {id:'plus',name:'Freundschaft+',sub:'Mehr als Freunde',duo:true},
+  {id:'familie',name:'Familie',sub:'Ohne 18+-Fragen',duo:true},
+  {id:'freunde',name:'Freundesgruppe',sub:'Die übliche Runde',grp:true},
+  {id:'beste',name:'Beste Freunde',sub:'Keine Geheimnisse',grp:true},
+  {id:'bekannte',name:'Gemischte Runde',sub:'Nicht alle kennen sich',grp:true},
+  {id:'familie',name:'Familie',sub:'Ohne 18+-Fragen',grp:true}
+];
+const relName=id=>{const r=RELS.find(r=>r.id===id&&(S&&S.players.length>2?r.grp:r.duo))||RELS.find(r=>r.id===id);return r?r.name:''};
+
+const RUBRICS=[
+  {id:'lachen',name:'Lachen',group:'Leicht'},
+  {id:'alltag',name:'Alltag & Macken',group:'Leicht'},
+  {id:'kennen',name:'Kennenlernen',group:'Leicht'},
+  {id:'tiefe',name:'Tiefgang',group:'Persönlich'},
+  {id:'moral',name:'Zündstoff & Moral',group:'Persönlich'},
+  {id:'wir',name:'Wir zwei',group:'Persönlich',duoOnly:true},
+  {id:'flirt',name:'Knistern',group:'18+',spicy:true},
+  {id:'dunkel',name:'Dunkle Geheimnisse',group:'18+',spicy:true},
+  {id:'heiss',name:'Direkt & ungefiltert',group:'18+',spicy:true},
+  {id:'versaut',name:'Kein Limit',group:'18+',spicy:true}
+];
+const SPICY=RUBRICS.filter(r=>r.spicy).map(r=>r.id);
+
+/* ============================================================
+   FRAGEN
+   t: l = Lieber …?  w = Tipp  b = Balken (Wer von euch …?)  r = Reden
+   {P} = Gegenüber bzw. Person im Rampenlicht · {T} = wer dran ist · {O} = jemand anderes
+   ============================================================ */
+const Q=[
+/* ===== Lieber …? ===== */
+// Lachen
+{t:'l',c:'lachen',r:ALL,a:'{P} darf ein Jahr lang jede deiner grossen Entscheidungen per Veto stoppen',b:'{P} trifft ein Jahr lang einmal pro Monat eine Entscheidung für dich, und du ziehst sie durch'},
+{t:'l',c:'lachen',r:ALL,a:'{P} schreibt dein Dating-Profil, und es bleibt ein Jahr online',b:'{P} schreibt deine Todesanzeige, und du liest sie heute laut vor'},
+{t:'l',c:'lachen',r:ALL,a:'{P} bekommt eine Stunde Zugriff auf deine Notizen-App',b:'{P} bekommt eine Stunde Zugriff auf deine Fotos, alles älter als drei Jahre'},
+{t:'l',c:'lachen',r:ALL,a:'Du rufst {P} ein Jahr lang jeden Morgen um 7 Uhr an',b:'{P} darf dich ein Jahr lang jederzeit anrufen, und du nimmst immer ab'},
+// Kennen
+{t:'l',c:'kennen',r:ALL,a:'Du erfährst, welche Eigenschaft {P} an dir am meisten unterschätzt',b:'Du erfährst, welche Eigenschaft {P} an dir am meisten überschätzt'},
+{t:'l',c:'kennen',r:NOFAM,a:'Du erfährst, was {P} beim ersten Treffen wirklich über dich dachte',b:'Du erfährst, was die engsten Freunde von {P} heute über dich sagen'},
+{t:'l',c:'kennen',r:ALL,a:'{P} sagt dir ehrlich, wann du am unsympathischsten bist',b:'{P} sagt dir ehrlich, wann du am meisten du selbst bist'},
+// Alltag
+{t:'l',c:'alltag',r:ALL,a:'Eine Woche Ferien mit {P}, komplett ohne Plan',b:'Eine Woche Ferien, bei der {P} jede Minute durchplant'},
+{t:'l',c:'alltag',r:ALL,a:'{P} verwaltet ein Jahr lang dein Geld',b:'{P} verwaltet ein Jahr lang deinen Kalender'},
+// Tiefe
+{t:'l',c:'tiefe',r:ALL,a:'Du weisst, wie viele Jahre du noch hast',b:'Du weisst, wie du einmal stirbst'},
+{t:'l',c:'tiefe',r:ALL,a:'Ein spannendes Leben, das dich nie ganz zufrieden macht',b:'Ein ruhiges Leben, mit dem du immer zufrieden bist'},
+{t:'l',c:'tiefe',r:ALL,a:'Du machst den grössten Fehler deines Lebens ungeschehen, verlierst aber alles Gute, das daraus entstanden ist',b:'Alles bleibt, wie es ist, Fehler inklusive'},
+{t:'l',c:'tiefe',r:ALL,a:'{P} sagt dir einmal ehrlich, was er oder sie über deine grösste Schwäche denkt',b:'{P} sagt es dir nie, und du fragst dich für immer'},
+{t:'l',c:'tiefe',r:ALL,a:'{P} verzeiht dir alles, vergisst aber nichts',b:'{P} vergisst alles, hat dir aber nie verziehen'},
+// Moral
+{t:'l',c:'moral',r:ALL,a:'Du siehst, wie der Partner einer guten Freundin fremdgeht, und sagst es ihr',b:'Du sagst nichts und hoffst, dass es nie rauskommt'},
+{t:'l',c:'moral',r:ALL,a:'Du bewahrst {P} mit einer Lüge vor einer grossen Enttäuschung',b:'Du sagst {P} die Wahrheit und bist dabei, wenn es wehtut'},
+{t:'l',c:'moral',r:ALL,a:'Eine Million Franken, aber {P} hält dich danach für käuflich',b:'Kein Geld, und {P} erfährt nie, dass du die Chance hattest'},
+{t:'l',c:'moral',r:ALL,a:'{P} findet heraus, dass du über etwas Wichtiges gelogen hast',b:'{P} findet heraus, dass du hinter seinem oder ihrem Rücken über ihn oder sie geredet hast'},
+// Wir
+{t:'l',c:'wir',r:['paar'],a:'{P} hat dich einmal betrogen und nimmt es mit ins Grab',b:'{P} beichtet es dir am Abend vor eurer Hochzeit'},
+{t:'l',c:'wir',r:WIR,a:'Euren schönsten gemeinsamen Tag nochmals zum ersten Mal erleben',b:'Euer schlimmster Streit hat nie stattgefunden'},
+{t:'l',c:'wir',r:['paar'],a:'{P} gibt für dich den Traumjob auf, und du merkst die Reue',b:'{P} nimmt den Job an, und ihr seht euch nur alle drei Monate'},
+// Knistern
+{t:'l',c:'flirt',r:NOFAM,a:'{P} sagt dir genau, was ihn oder sie an dir anzieht',b:'{P} zeigt es dir, ohne ein Wort'},
+{t:'l',c:'flirt',r:NOFAM,a:'Ein Abend mit {P}, an dem ihr nur flirtet und nichts passiert',b:'Ein Kuss mit {P}, und danach redet ihr nie darüber'},
+// Dunkle Geheimnisse
+{t:'l',c:'dunkel',r:NOFAM,a:'{P} erfährt dein peinlichstes Geheimnis',b:'{P} erfährt dein unmoralischstes Geheimnis'},
+{t:'l',c:'dunkel',r:NOFAM,a:'Du liest einen Tag lang alle Chats von {P}',b:'{P} liest einen Tag lang alle deine Chats'},
+{t:'l',c:'dunkel',r:NOFAM,a:'Alle hier erfahren, wen du zuletzt gegoogelt hast',b:'Alle hier sehen deine letzten fünf gelöschten Nachrichten'},
+// Direkt & ungefiltert
+{t:'l',c:'heiss',r:NOFAM,a:'Eine Nacht lang bestimmt {P} alles',b:'Du bekommst alles, musst aber jeden Wunsch laut aussprechen'},
+{t:'l',c:'heiss',r:NOFAM,a:'{P} sagt dir offen, was du im Bett besser machen könntest',b:'{P} sagt dir nur, was du schon perfekt machst'},
+{t:'l',c:'heiss',r:NOFAM,a:'{P} schreibt dir schon am Morgen, was heute Abend passiert',b:'{P} sagt den ganzen Tag nur: «Wart\'s ab»'},
+// Kein Limit
+{t:'l',c:'versaut',r:NOFAM,a:'{P} erfährt, woran du denkst, wenn du alleine bist',b:'Du erfährst, woran {P} denkt, wenn er oder sie alleine ist'},
+{t:'l',c:'versaut',r:NOFAM,a:'Mit {P} an einem Ort, wo man erwischt werden könnte',b:'Mit verbundenen Augen, und {P} entscheidet alles'},
+{t:'l',c:'versaut',r:NOFAM,a:'{P} trägt heute unter der Kleidung nur, was du aussuchst',b:'{P} flüstert dir den ganzen Abend Unanständiges ins Ohr'},
+
+/* ===== Tipp ===== */
+{t:'w',c:'lachen',r:ALL,q:'Wie bist du auf einer Party?',o:['Ich gehe als Letzter','Ich verschwinde ohne Tschüss','Ich lande in der Küche','Ich kenne am Schluss alle']},
+{t:'w',c:'lachen',r:ALL,q:'Wofür würdest du am ehesten in den Nachrichten landen?',o:['Eine Heldentat','Ein peinlicher Unfall','Ein verrücktes Projekt','Ein Streit, der eskaliert']},
+{t:'w',c:'lachen',r:ALL,q:'Was ist deine heimliche Macke?',o:['Ich rede mit mir selbst','Ich übe Gespräche im Kopf vor','Ich lese fremde Bildschirme mit','Ich google mich selbst']},
+{t:'w',c:'kennen',r:ALL,q:'Was ist dir wichtiger?',o:['Gemocht werden','Respektiert werden','Bewundert werden','Verstanden werden']},
+{t:'w',c:'kennen',r:ALL,q:'Wie triffst du grosse Entscheidungen?',o:['Aus dem Bauch','Mit Pro-und-Contra-Liste','Ich frage andere','Ich schiebe sie auf']},
+{t:'w',c:'kennen',r:ALL,q:'Ab morgen musst du nie mehr arbeiten. Was tust du?',o:['Weiterarbeiten wie bisher','Reisen, bis es langweilt','Etwas Eigenes aufbauen','Endlich nichts tun']},
+{t:'w',c:'kennen',r:ALL,q:'Welche Rolle hast du in deinem Freundeskreis?',o:['Organisator','Zuhörer','Unterhalter','Der, der Klartext redet']},
+{t:'w',c:'alltag',r:ALL,q:'Wofür gibst du zu viel Geld aus, ohne es zuzugeben?',o:['Essen und Ausgang','Kleider','Technik','Abos, die ich nie nutze']},
+{t:'w',c:'alltag',r:ALL,q:'Was stresst dich im Alltag wirklich?',o:['Zu viele Nachrichten','Unordnung','Zu wenig Zeit für mich','Leute, die trödeln']},
+{t:'w',c:'tiefe',r:ALL,q:'Was würdest du bereuen, wenn heute dein letzter Tag wäre?',o:['Zu wenig gewagt','Zu wenig Zeit mit den Liebsten','Etwas Unausgesprochenes','Gar nichts']},
+{t:'w',c:'tiefe',r:ALL,q:'Was bedeutet Erfolg für dich, ganz ehrlich?',o:['Freiheit','Anerkennung','Sicherheit','Etwas bewirken']},
+{t:'w',c:'tiefe',r:ALL,q:'Wann bist du am meisten du selbst?',o:['Allein','Mit den engsten Leuten','Wenn ich etwas erschaffe','Unterwegs']},
+{t:'w',c:'tiefe',r:ALL,q:'Was fällt dir am schwersten?',o:['Um Hilfe bitten','Nein sagen','Kritik annehmen','Mich entschuldigen']},
+{t:'w',c:'moral',r:ALL,q:'Ein Freund will betrunken heimfahren. Was tust du?',o:['Schlüssel wegnehmen, egal was','Ihn überreden','Mitfahren und aufpassen','Nicht meine Sache']},
+{t:'w',c:'moral',r:ALL,q:'Wo liegt deine Grenze bei der Ehrlichkeit?',o:['Ich sage immer alles','Notlügen sind okay','Ich lüge, um Ärger zu vermeiden','Ich lüge, wenn es mir nützt']},
+{t:'w',c:'moral',r:ALL,q:'Dir wird ein Fehler deines Chefs angehängt. Du …',o:['wehrst dich sofort','schluckst es','sammelst Beweise','kündigst innerlich']},
+{t:'w',c:'wir',r:NAH,q:'Was hält euch zusammen, wenn es schwierig wird?',o:['Humor','Gewohnheit','Echte Liebe','Sturheit']},
+{t:'w',c:'flirt',r:NOFAM,q:'Was macht dich bei jemandem sofort schwach?',o:['Selbstbewusstsein','Humor','Wie jemand zuhört','Ein bestimmter Blick']},
+{t:'w',c:'flirt',r:NOFAM,q:'Was ist dein grösster Abtörner?',o:['Arroganz','Unsicherheit','Schlechte Manieren','Dauernd am Handy']},
+{t:'w',c:'dunkel',r:NOFAM,q:'Was hast du schon getan, das hier besser niemand weiss?',o:['Jemanden heimlich gestalkt','Mit jemand Vergebenem geflirtet','Etwas mitgehen lassen','Eine richtig grosse Lüge']},
+{t:'w',c:'dunkel',r:NOFAM,q:'Was würdest du tun, wenn du sicher nie erwischt würdest?',o:['Etwas stehlen','Mich an jemandem rächen','Ein Doppelleben führen','Fremdgehen']},
+{t:'w',c:'heiss',r:NOFAM,q:'Wo wirst du am liebsten geküsst?',o:['Hals','Nacken','Ohr','Überraschung']},
+{t:'w',c:'heiss',r:NOFAM,q:'Was ist dir beim Sex am wichtigsten?',o:['Nähe','Leidenschaft','Abwechslung','Dass gelacht werden darf']},
+{t:'w',c:'versaut',r:NOFAM,q:'Was reizt dich am meisten?',o:['Bestimmen','Bestimmt werden','Rollenspiel','Neue Orte']},
+{t:'w',c:'versaut',r:NOFAM,q:'Wie weit würdest du für eine Fantasie gehen?',o:['Nur im Kopf','Einmal ausprobieren','So weit wie möglich','Kommt auf die Person an']},
+
+/* ===== Live-Abstimmung: Wer von euch …? ===== */
+{t:'b',c:'lachen',r:ALL,q:'Wer von euch würde am ehesten eine Sekte gründen?'},
+{t:'b',c:'lachen',r:ALL,q:'Wer von euch erfindet die detailliertesten Ausreden?'},
+{t:'b',c:'lachen',r:ALL,q:'Wer von euch würde ein Jahr ohne Handy am schlechtesten überstehen?'},
+{t:'b',c:'lachen',r:ALL,q:'Wer von euch würde auf einer einsamen Insel nach drei Tagen die Führung übernehmen, ob die anderen wollen oder nicht?'},
+{t:'b',c:'kennen',r:ALL,q:'Wer von euch wird in 20 Jahren am meisten verändert sein?'},
+{t:'b',c:'kennen',r:ALL,q:'Wer von euch wirkt auf Fremde komplett anders, als er oder sie wirklich ist?'},
+{t:'b',c:'kennen',r:ALL,q:'Wer von euch würde ein Geheimnis am längsten für sich behalten?'},
+{t:'b',c:'alltag',r:ALL,q:'Wer von euch hängt in einer WG nach einer Woche einen Putzplan auf?'},
+{t:'b',c:'alltag',r:ALL,q:'Wer von euch hat die meisten angefangenen und nie beendeten Projekte?'},
+{t:'b',c:'tiefe',r:ALL,q:'Wer von euch trägt am meisten mit sich herum, ohne darüber zu reden?'},
+{t:'b',c:'tiefe',r:ALL,q:'Wer von euch ist mit sich selbst strenger als mit anderen?'},
+{t:'b',c:'tiefe',r:ALL,q:'Wen würdest du um drei Uhr nachts anrufen, wenn wirklich etwas passiert ist?'},
+{t:'b',c:'moral',r:ALL,q:'Wer von euch würde für die Karriere am ehesten eine Freundschaft opfern?'},
+{t:'b',c:'moral',r:ALL,q:'Wer von euch würde einen Fund von 10\'000 Franken behalten?'},
+{t:'b',c:'moral',r:ALL,q:'Wer von euch ist am nachtragendsten?'},
+{t:'b',c:'moral',r:ALL,q:'Lawine! Wen rettest du als Erstes?'},
+{t:'b',c:'wir',r:NAH,q:'Wer von euch hat damals den ersten Schritt gemacht?'},
+{t:'b',c:'wir',r:WIR,q:'Wer von euch investiert mehr in eure Beziehung?'},
+{t:'b',c:'flirt',r:NOFAM,q:'Wer von euch flirtet am besten?'},
+{t:'b',c:'flirt',r:NOFAM,q:'Wer von euch merkt am wenigsten, wenn jemand flirtet?'},
+{t:'b',c:'flirt',r:NOFAM,q:'Wen würdest du am ehesten auf ein Blind Date schicken?'},
+{t:'b',c:'dunkel',r:NOFAM,q:'Wer von euch hat die meisten Leichen im Keller?'},
+{t:'b',c:'dunkel',r:NOFAM,q:'Wer von euch schaut heimlich noch das Instagram vom Ex?'},
+{t:'b',c:'dunkel',r:NOFAM,q:'Wer von euch hat schon mal per Nachricht Schluss gemacht?'},
+{t:'b',c:'heiss',r:NOFAM,q:'Wer von euch ist im Bett am fordernsten? Bauchgefühl.'},
+{t:'b',c:'versaut',r:NOFAM,q:'Wer von euch hat die schmutzigste Fantasie?'},
+{t:'b',c:'versaut',r:NOFAM,q:'Wer von euch würde sich an einem öffentlichen Ort am meisten trauen?'},
+
+/* ===== Reden (danach bewerten die anderen 1–5) ===== */
+{t:'r',c:'lachen',r:ALL,q:'{T}, erzähl von einem Moment, in dem du dich komplett überschätzt hast.'},
+{t:'r',c:'lachen',r:ALL,q:'{T}, welche Meinung von dir würde hier für die grösste Diskussion sorgen? Raus damit.'},
+{t:'r',c:'kennen',r:ALL,q:'{T}, was denken die meisten beim ersten Treffen über dich, und was davon stimmt nicht?'},
+{t:'r',c:'kennen',r:ALL,q:'{T}, welche Entscheidung hat dein Leben am meisten verändert, obwohl sie damals klein wirkte?'},
+{t:'r',c:'kennen',r:WIR,q:'{T}, was weiss {O} über dich, was sonst kaum jemand weiss?'},
+{t:'r',c:'kennen',r:['familie'],q:'{T}, welche Regel von früher verstehst du heute, und welche findest du immer noch falsch?'},
+{t:'r',c:'alltag',r:ALL,q:'{T}, welche Gewohnheit würdest du sofort ablegen, und warum klappt es nicht?'},
+{t:'r',c:'alltag',r:ALL,q:'{T}, was würdest du im Leben von {O} sofort ändern, wenn du dürftest?'},
+{t:'r',c:'tiefe',r:ALL,q:'{T}, wofür bist du {O} dankbar, hast es aber nie richtig gesagt?'},
+{t:'r',c:'tiefe',r:ALL,q:'{T}, welche Wahrheit über dich selbst hast du erst spät verstanden?'},
+{t:'r',c:'tiefe',r:ALL,q:'{T}, wenn dein Leben ein Film wäre: In welchem Kapitel stehst du gerade, und wie heisst es?'},
+{t:'r',c:'tiefe',r:ALL,q:'{T}, wann hast du dich zuletzt richtig klein gefühlt?'},
+{t:'r',c:'moral',r:ALL,q:'{T}, wo bist du moralisch flexibler, als du zugibst?'},
+{t:'r',c:'moral',r:ALL,q:'{T}, was hast du getan, das du verurteilen würdest, wenn es jemand anders täte?'},
+{t:'r',c:'wir',r:WIR,q:'{T}, welcher gemeinsame Moment mit {O} läuft in deinem Kopf manchmal in Dauerschleife?'},
+{t:'r',c:'wir',r:WIR,q:'{T}, was hat sich zwischen dir und {O} verändert, seit ihr euch kennt, und ist das gut so?'},
+{t:'r',c:'wir',r:WIR,q:'{T}, wann hast du {O} am meisten gebraucht, ohne es zu zeigen?'},
+{t:'r',c:'flirt',r:NOFAM,q:'{T}, was findest du an {O} heimlich anziehend?'},
+{t:'r',c:'flirt',r:NOFAM,q:'{T}, wann hat dich das letzte Mal jemand richtig nervös gemacht, und wie?'},
+{t:'r',c:'dunkel',r:NOFAM,q:'{T}, worüber hast du zuletzt gelogen, und warum?'},
+{t:'r',c:'dunkel',r:NOFAM,q:'{T}, welche Lüge über dich hält sich bis heute, weil du sie nie korrigiert hast?'},
+{t:'r',c:'dunkel',r:NOFAM,q:'{T}, welches Geheimnis würdest du {O} erst nach drei Gläsern Wein erzählen?'},
+{t:'r',c:'heiss',r:NOFAM,q:'{T}, beschreib {O} einen perfekten Abend zu zweit, vom Anfang bis zum Ende.'},
+{t:'r',c:'heiss',r:NOFAM,q:'{T}, was soll {O} nächstes Mal mit dir ausprobieren?'},
+{t:'r',c:'versaut',r:NOFAM,q:'{T}, flüstere {O} ins Ohr, was heute Abend noch passieren soll.'},
+{t:'r',c:'versaut',r:NOFAM,q:'{T}, welche Regel würdest du für eine Nacht mit {O} komplett aufheben?'},
+/* ===== Freitext: alle schreiben, dann wird die beste Antwort gekürt ===== */
+{t:'f',c:'lachen',r:ALL,q:'Beschreib {T} in genau drei Wörtern.',qs:'Beschreib dich selbst in genau drei Wörtern.'},
+{t:'f',c:'lachen',r:ALL,q:'Wie würde die Netflix-Serie über {T}s Leben heissen?',qs:'Wie würde die Netflix-Serie über dein Leben heissen?'},
+{t:'f',c:'kennen',r:ALL,q:'Was ist das Erste, das dir bei {T} einfällt? Ein Satz.',qs:'Was sollen die anderen als Erstes über dich denken? Ein Satz.'},
+{t:'f',c:'tiefe',r:ALL,q:'Welchen Satz sollte {T} gerade dringend hören?',qs:'Welchen Satz würdest du gerade gerne hören?'},
+{t:'f',c:'moral',r:ALL,q:'Schreib eine Regel, die ab morgen für alle Menschen gelten sollte.'},
+{t:'f',c:'alltag',r:ALL,q:'Was würde {T} auf eine einsame Insel mitnehmen, ganz ehrlich?',qs:'Was nimmst du auf eine einsame Insel mit, ganz ehrlich?'},
+{t:'f',c:'wir',r:WIR,q:'Euer gemeinsamer Moment, den ihr nie vergessen werdet, in einem Satz.'},
+{t:'f',c:'flirt',r:NOFAM,q:'Schreib einen Anmachspruch, der bei {T} wirklich funktionieren würde.',qs:'Welcher Anmachspruch würde bei dir wirklich funktionieren?'},
+{t:'f',c:'dunkel',r:NOFAM,q:'Erfinde das Geheimnis, das {T} am ehesten haben könnte.',qs:'Erfinde ein Geheimnis über dich, das dir hier alle glauben würden.'},
+{t:'f',c:'heiss',r:NOFAM,q:'Was sollte {T} viel öfter tun? Ganz direkt.',qs:'Was willst du viel öfter? Ganz direkt.'},
+
+/* ===== Sortieren: die Person im Rampenlicht sortiert, die anderen tippen die Reihenfolge ===== */
+{t:'s',c:'kennen',r:ALL,q:'Was ist {T} am wichtigsten?',qs:'Was ist dir am wichtigsten?',o:['Freiheit','Liebe','Geld','Gesundheit'],hi:'am wichtigsten',lo:'am unwichtigsten'},
+{t:'s',c:'lachen',r:ALL,q:'Wofür steht {T} mitten in der Nacht am ehesten auf?',qs:'Wofür stehst du mitten in der Nacht am ehesten auf?',o:['Pizza','Nachricht vom Schwarm','Notfall eines Freundes','Feueralarm'],hi:'sofort',lo:'bleibt liegen'},
+{t:'s',c:'alltag',r:ALL,q:'Worauf könnte {T} am leichtesten verzichten?',qs:'Worauf könntest du am leichtesten verzichten?',o:['Handy','Kaffee','Auto','Ausgang'],hi:'kein Problem',lo:'niemals'},
+{t:'s',c:'tiefe',r:ALL,q:'Wovor hat {T} am meisten Angst?',qs:'Wovor hast du am meisten Angst?',o:['Einsamkeit','Versagen','Krankheit','Langeweile'],hi:'grösste Angst',lo:'kleinste Angst'},
+{t:'s',c:'moral',r:ALL,q:'Was würde {T} am ehesten verzeihen?',qs:'Was würdest du am ehesten verzeihen?',o:['Eine Lüge','Fremdgehen','Ein gebrochenes Versprechen','Lästern hinter dem Rücken'],hi:'verzeihbar',lo:'unverzeihlich'},
+{t:'s',c:'flirt',r:NOFAM,q:'Was zieht {T} am meisten an?',qs:'Was zieht dich am meisten an?',o:['Aussehen','Humor','Intelligenz','Selbstbewusstsein'],hi:'am meisten',lo:'am wenigsten'},
+{t:'s',c:'heiss',r:NOFAM,q:'Was macht {T} am meisten an?',qs:'Was macht dich am meisten an?',o:['Worte','Berührungen','Blicke','Überraschungen'],hi:'am meisten',lo:'am wenigsten'},
+
+/* ===== Skala 0–10: die Person im Rampenlicht stellt ein, die anderen schätzen ===== */
+{t:'k',c:'lachen',r:ALL,q:'Wie peinlich wäre es {T}, wenn die Mutter den Suchverlauf sähe?',qs:'Wie peinlich wäre es dir, wenn deine Mutter deinen Suchverlauf sähe?',lo:'egal',hi:'auswandern'},
+{t:'k',c:'kennen',r:ALL,q:'Wie sehr kümmert es {T}, was andere denken?',qs:'Wie sehr kümmert es dich, was andere denken?',lo:'gar nicht',hi:'extrem'},
+{t:'k',c:'alltag',r:ALL,q:'Wie chaotisch ist es gerade bei {T} zu Hause?',qs:'Wie chaotisch ist es gerade bei dir zu Hause?',lo:'Musterwohnung',hi:'Tatort'},
+{t:'k',c:'tiefe',r:ALL,q:'Wie zufrieden ist {T} gerade mit dem eigenen Leben, ehrlich?',qs:'Wie zufrieden bist du gerade mit deinem Leben, ehrlich?',lo:'gar nicht',hi:'komplett'},
+{t:'k',c:'moral',r:ALL,q:'Wie eifersüchtig ist {T}?',qs:'Wie eifersüchtig bist du?',lo:'null',hi:'krankhaft'},
+{t:'k',c:'flirt',r:NOFAM,q:'Wie gut kann {T} flirten?',qs:'Wie gut kannst du flirten?',lo:'peinlich',hi:'Profi'},
+{t:'k',c:'dunkel',r:NOFAM,q:'Wie viele Leichen hat {T} im Keller?',qs:'Wie viele Leichen hast du im Keller?',lo:'Engel',hi:'Serienstoff'},
+{t:'k',c:'heiss',r:NOFAM,q:'Wie abenteuerlustig ist {T} im Bett?',qs:'Wie abenteuerlustig bist du im Bett?',lo:'Klassiker',hi:'alles'},
+
+/* ===== Markieren: die Person im Rampenlicht markiert, was stimmt, die anderen tippen ===== */
+{t:'m',c:'lachen',r:ALL,q:'Was davon hat {T} schon gemacht?',qs:'Was davon hast du schon gemacht?',o:['Im Kino eingeschlafen','Jemanden mit falschem Namen angesprochen','Nachricht an die falsche Person geschickt','Sich ausgesperrt','Vor Publikum gestolpert','Ein Date geghostet']},
+{t:'m',c:'moral',r:ALL,q:'Was davon hat {T} schon gemacht?',qs:'Was davon hast du schon gemacht?',o:['Schwarzgefahren','Bei einer Prüfung geschummelt','Ein Geschenk weiterverschenkt','Krank gemeldet, obwohl gesund','Fremde Post gelesen','Für jemanden gelogen']},
+{t:'m',c:'alltag',r:ALL,q:'Was davon macht {T} regelmässig?',qs:'Was davon machst du regelmässig?',o:['Snooze drücken','Nach Mitternacht essen','Serien bis 2 Uhr','Mit dem Handy aufs WC','Sprachnachrichten in 1,5-fach','Pflanzen vergessen']},
+{t:'m',c:'flirt',r:NOFAM,q:'Was davon hat {T} schon erlebt?',qs:'Was davon hast du schon erlebt?',o:['Jemanden zuerst angesprochen','Sich in einen Freund verliebt','Auf einer App gematcht und nie geschrieben','Einem Ex lange nachgetrauert','Geküsst, ohne den Namen zu kennen','Ein Liebesgeständnis bereut']},
+{t:'m',c:'dunkel',r:NOFAM,q:'Was davon hat {T} schon getan?',qs:'Was davon hast du schon getan?',o:['Den Ex online gestalkt','Ein fremdes Handy durchsucht','Ein Geheimnis weitererzählt','Jemanden absichtlich eifersüchtig gemacht','Gelogen, um Schluss zu machen','Mit zwei gleichzeitig geschrieben']},
+{t:'m',c:'heiss',r:NOFAM,q:'Wo hatte {T} schon Sex?',qs:'Wo hattest du schon Sex?',o:['Im Auto','Draussen','Unter der Dusche','Bei den Eltern zu Hause','In einem Hotel','Am Arbeitsplatz']},
+{t:'r',c:'versaut',r:NOFAM,q:'{T}, welche Fantasie hast du noch nie laut ausgesprochen?'}
+];
+Q.forEach((q,i)=>q.id=i);
+
+const TYPE_LABEL={l:'Lieber …?',w:'Tipp',b:'Live-Abstimmung',r:'Reden',f:'Freitext',s:'Sortieren',k:'Skala',m:'Markieren'};
+const JOKER_EVERY=7, SPICY_FROM=8, ROUND=20;
+const TEASERS=['Du weisst, wie viele Jahre du noch hast, oder wie du einmal stirbst?','Wer von euch würde für die Karriere eine Freundschaft opfern?','Welche Lüge über dich hält sich bis heute?','Wo bist du moralisch flexibler, als du zugibst?','Wer von euch trägt am meisten mit sich herum?','Eine Million Franken, aber man hält dich danach für käuflich?'];
+
+/* ============================================================
+   HILFEN
+   ============================================================ */
+const $app=document.getElementById('app');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function sess(k,v){try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(e){return null}}
+function rid(n){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<n;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
+const myCid=sess('td_cid')||(()=>{const c=rid(10);sess('td_cid',c);return c})();   // pro Tab eigene ID
+let myName=store('td_name')||'';
+const COLORS=['#ff5a5f','#ff9a6b','#ffd166','#5ee0b0','#7cc6ff','#c49bff','#ff8fc7','#b8e986'];
+const colorOf=cid=>{let h=0;for(const ch of String(cid))h=(h*31+ch.charCodeAt(0))>>>0;return COLORS[h%COLORS.length]};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ============================================================
+   ZUSTAND (der Host hält die Wahrheit)
+   ============================================================ */
+let role=null, S=null, code=null, wantSize=2, wantRounds=1;
+let ui={screen:'start', picks:null, self:null, guess:null, vote:null, editing:false, err:'', conn:'ok', lastQ:null, tease:0};
+
+function newState(size,rounds){
+  return {phase:'lobby',code,size,rounds,round:1,pts:{},spicyStreak:0,host:myCid,players:[{cid:myCid,name:myName}],rel:null,
+    picks:{},ready:{},done:0,skipped:0,used:[],turn:0,cur:null,usedJ:{},
+    hits:{},tries:{},votesFor:{},rateSum:{},rateCnt:{},spicyShown:false,lastType:null};
+}
+const duo=()=>S.players.length===2;
+const others=cid=>S.players.filter(p=>p.cid!==cid);
+const partner=cid=>others(cid)[0];
+const pname=cid=>{const p=S.players.find(p=>p.cid===cid);return p?p.name:'?'};
+const jokersOf=cid=>Math.floor(S.done/JOKER_EVERY)-(S.usedJ[cid]||0);
+const hostName=()=>pname(S.host);
+
+/* ---------- Mischlogik ---------- */
+function weights(){
+  const cnt={};S.players.forEach(p=>(S.picks[p.cid]||[]).forEach(r=>cnt[r]=(cnt[r]||0)+1));
+  const need=duo()?1:Math.ceil(S.players.length/2);   // Duo: eine Stimme reicht · Gruppe: Mehrheit
+  const w={};Object.keys(cnt).forEach(r=>{if(cnt[r]>=need)w[r]=cnt[r]});
+  return w;
+}
+function rubricOk(id){const r=RUBRICS.find(x=>x.id===id);
+  if(r.spicy&&S.rel==='familie')return false;
+  if(r.duoOnly&&!duo())return false;
+  if(id==='wir'&&['kennenlernen','bekannte'].includes(S.rel))return false;
+  return true}
+function nextQuestion(){
+  const w=weights(), qn=S.done+S.skipped+1;
+  let pool=Q.filter(q=>!S.used.includes(q.id)&&q.r.includes(S.rel)&&w[q.c]&&rubricOk(q.c)
+    &&!(SPICY.includes(q.c)&&qn<SPICY_FROM));
+  // Sobald 18+ freigeschaltet ist: die ersten zwei Fragen sind 18+, danach wieder gemischt
+  if(qn>=SPICY_FROM&&S.spicyStreak<2){const sp=pool.filter(q=>SPICY.includes(q.c));if(sp.length)pool=sp}
+  if(!pool.length&&qn<SPICY_FROM){ // Aufwärmen, falls nur 18+ gewählt wurde
+    pool=Q.filter(q=>!S.used.includes(q.id)&&q.r.includes(S.rel)&&['lachen','kennen','alltag'].includes(q.c));
+    pool.forEach(q=>w[q.c]=w[q.c]||1);
+  }
+  if(!pool.length){S.phase='end';S.cur=null;return}
+  const byR={};pool.forEach(q=>(byR[q.c]=byR[q.c]||[]).push(q));
+  const rs=Object.keys(byR), tot=rs.reduce((s,r)=>s+w[r],0);
+  let x=Math.random()*tot, pickR=rs[0];
+  for(const r of rs){x-=w[r];if(x<=0){pickR=r;break}}
+  // Erst den Fragetyp gleichmässig ziehen (für Abwechslung), dann die Frage
+  let cand=byR[pickR].filter(q=>q.t!==S.lastType); if(!cand.length)cand=byR[pickR];
+  const types=[...new Set(cand.map(q=>q.t))], ty=types[Math.floor(Math.random()*types.length)];
+  cand=cand.filter(q=>q.t===ty);
+  const q=cand[Math.floor(Math.random()*cand.length)];
+  S.used.push(q.id); S.lastType=q.t;
+  const n=S.players.length;
+  const target=S.players[S.turn%n].cid; S.turn++;
+  const alts=others(target); const alt=alts[Math.floor(Math.random()*alts.length)].cid;
+  const cnt=S.players.filter(p=>(S.picks[p.cid]||[]).includes(q.c)).length;
+  S.cur={id:q.id,n:qn,ans:{},v2:{},revealed:false,wanted:cnt,target,alt};
+  if(SPICY.includes(q.c)){if(!S.spicyShown){S.cur.announce=true;S.spicyShown=true}if(S.spicyStreak<2)S.spicyStreak++}
+}
+
+/* ---------- Aktionen (führt nur der Host aus) ---------- */
+function apply(cid,a){
+  if(!S)return;
+  const isHost=cid===S.host;
+  switch(a.k){
+    case 'start': if(isHost&&S.phase==='lobby'&&S.players.length>=2)S.phase='rel'; break;
+    case 'rel': if(isHost&&S.phase==='rel'){S.rel=a.rel;S.phase='rubrics'} break;
+    case 'picks':
+      S.picks[cid]=(a.picks||[]).filter(r=>RUBRICS.some(x=>x.id===r)&&rubricOk(r));
+      S.ready[cid]=true;
+      if(S.phase==='rubrics'&&S.players.every(p=>S.ready[p.cid])){S.phase='play';nextQuestion()}
+      break;
+    case 'answer':{
+      const c=S.cur;if(!c||c.revealed||c.stage==='vote')break;
+      if(Q[c.id].t==='f'){
+        c.ans[cid]=String(a.v||'').trim().slice(0,140)||'…';
+        if(S.players.every(p=>c.ans[p.cid]!==undefined)){c.stage='vote';c.order=shuffle(S.players.map(p=>p.cid))}
+        break;
+      }
+      c.ans[cid]=a.v;
+      if(S.players.every(p=>c.ans[p.cid]!==undefined)){
+        c.revealed=true;
+        const q=Q[c.id]; const g={}; const add=(id,n)=>{g[id]=(g[id]||0)+n};
+        if(duo()&&(q.t==='l'||q.t==='w')){
+          S.players.forEach(p=>{const o=partner(p.cid);
+            S.tries[p.cid]=(S.tries[p.cid]||0)+1;
+            if(c.ans[p.cid].guess===c.ans[o.cid].self){S.hits[p.cid]=(S.hits[p.cid]||0)+1;add(p.cid,2)}});
+        } else if(q.t==='w'){
+          const sol=c.ans[c.target].self;
+          others(c.target).forEach(p=>{S.tries[p.cid]=(S.tries[p.cid]||0)+1;if(c.ans[p.cid].guess===sol){S.hits[p.cid]=(S.hits[p.cid]||0)+1;add(p.cid,2)}});
+        } else if(q.t==='l'){
+          const a0=S.players.filter(p=>c.ans[p.cid].self===0), a1=S.players.filter(p=>c.ans[p.cid].self===1);
+          if(a0.length!==a1.length)(a0.length>a1.length?a0:a1).forEach(p=>add(p.cid,1));
+        } else if(q.t==='b'){
+          const cnt={};S.players.forEach(p=>{const v=c.ans[p.cid];S.votesFor[v]=(S.votesFor[v]||0)+1;cnt[v]=(cnt[v]||0)+1});
+          const mx=Math.max(...Object.values(cnt)), tops=Object.keys(cnt).filter(k=>cnt[k]===mx);
+          if(tops.length===1&&(duo()?mx===2:true))S.players.forEach(p=>{if(c.ans[p.cid]===tops[0])add(p.cid,1)});
+        } else if(q.t==='r'){
+          const vs=[];others(c.target).forEach(p=>{const v=+c.ans[p.cid];if(v>=1&&v<=5){vs.push(v);S.rateSum[c.target]=(S.rateSum[c.target]||0)+v;S.rateCnt[c.target]=(S.rateCnt[c.target]||0)+1}});
+          if(vs.length)add(c.target,Math.round(vs.reduce((a,b)=>a+b,0)/vs.length));
+        }
+        else if(q.t==='s'){
+          const sol=c.ans[c.target];
+          others(c.target).forEach(p=>{const gs=c.ans[p.cid];const k=sol.filter((x,i)=>gs[i]===x).length;
+            S.tries[p.cid]=(S.tries[p.cid]||0)+1;if(k===sol.length)S.hits[p.cid]=(S.hits[p.cid]||0)+1;if(k)add(p.cid,k===sol.length?3:k>=2?1:0)});
+        } else if(q.t==='k'){
+          const sol=+c.ans[c.target], rest=others(c.target);
+          const d=p=>Math.abs(+c.ans[p.cid]-sol), best=Math.min(...rest.map(d));
+          rest.forEach(p=>{S.tries[p.cid]=(S.tries[p.cid]||0)+1;if(d(p)===best){S.hits[p.cid]=(S.hits[p.cid]||0)+1;add(p.cid,d(p)===0?3:2)}});
+        } else if(q.t==='m'){
+          const sol=c.ans[c.target]||[], N=q.o.length;
+          others(c.target).forEach(p=>{const gs=c.ans[p.cid]||[];let k=0;for(let i=0;i<N;i++)if(sol.includes(i)===gs.includes(i))k++;
+            S.tries[p.cid]=(S.tries[p.cid]||0)+1;if(k===N)S.hits[p.cid]=(S.hits[p.cid]||0)+1;add(p.cid,k===N?3:k===N-1?2:k===N-2?1:0)});
+        }
+        c.gain=g; Object.keys(g).forEach(id=>{if(g[id])S.pts[id]=(S.pts[id]||0)+g[id]});
+      }
+      break;}
+    case 'vote2':{   // Freitext: beste Antwort küren (Gruppe) bzw. Sterne (Duo)
+      const c=S.cur;if(!c||c.revealed||c.stage!=='vote')break;
+      if(duo()){const v=+a.v;if(!(v>=1&&v<=5))break;c.v2[cid]=v}
+      else{if(a.v===cid||!S.players.some(p=>p.cid===a.v))break;c.v2[cid]=a.v}
+      if(S.players.every(p=>c.v2[p.cid]!==undefined)){
+        c.revealed=true;const g={};
+        if(duo())S.players.forEach(p=>{const author=partner(p.cid).cid;g[author]=(g[author]||0)+Math.max(0,c.v2[p.cid]-2)});
+        else S.players.forEach(p=>{const au=c.v2[p.cid];g[au]=(g[au]||0)+1});
+        c.gain=g;Object.keys(g).forEach(id=>{if(g[id])S.pts[id]=(S.pts[id]||0)+g[id]});
+      }
+      break;}
+    case 'joker':
+      if(S.phase==='play'&&S.cur&&!S.cur.revealed&&jokersOf(cid)>0){
+        S.usedJ[cid]=(S.usedJ[cid]||0)+1;S.skipped++;
+        S.jokerBy={name:pname(cid),n:S.cur.n};nextQuestion();
+      } break;
+    case 'next':
+      if(S.phase==='play'&&S.cur&&S.cur.revealed&&a.n===S.cur.n){
+        S.done++;S.jokerBy=null;
+        if(S.done%ROUND===0){S.phase=S.round>=S.rounds?'end':'break';S.cur=null}
+        else nextQuestion();
+      } break;
+    case 'round': if(isHost&&S.phase==='break'){S.round++;S.phase='play';nextQuestion()} break;
+    case 'end': if(isHost&&(S.phase==='play'||S.phase==='break')){S.phase='end';S.cur=null} break;
+    case 'more': if(isHost&&S.phase==='end'){S.rounds=S.round+1;S.round++;S.done=Math.ceil(S.done/ROUND)*ROUND;S.phase='play';nextQuestion()} break;
+  }
+}
+
+/* ============================================================
+   NETZWERK (Relais über öffentlichen MQTT-Server)
+   ============================================================ */
+const BROKER='wss://broker.hivemq.com:8884/mqtt';
+let mq=null, helloTimer=null, beatTimer=null, foundTimer=null;
+const T=()=>'typischdu-mb2/'+code;
+
+function mqConnect(onUp){
+  if(mq)try{mq.end(true)}catch(e){}
+  mq=mqtt.connect(BROKER,{clientId:'td_'+myCid+'_'+rid(4),connectTimeout:8000,reconnectPeriod:2000,clean:true});
+  mq.on('connect',()=>{ui.conn='ok';if(ui.err&&ui.err.startsWith('Keine Verbindung'))ui.err='';onUp();render()});
+  mq.on('offline',()=>{ui.conn='lost';render()});
+  mq.on('error',e=>{ui.err='Keine Verbindung zum Spielserver ('+(e&&e.message||'Fehler')+'). Internet prüfen.';render()});
+  mq.on('message',(topic,buf)=>{let m;try{m=JSON.parse(buf.toString())}catch(e){return}
+    if(role==='host'&&topic===T()+'/up')onHostData(m);
+    if(role==='guest'&&topic===T()+'/state')onGuestState(m);});
+}
+function host(size,rounds){
+  role='host';code=rid(5);S=newState(size,rounds);ui.screen='game';ui.err='';render();
+  mqConnect(()=>{mq.subscribe(T()+'/up',{qos:1});broadcast()});
+  clearInterval(beatTimer);beatTimer=setInterval(()=>broadcast(),15000);
+}
+function onHostData(m){
+  if(!m||typeof m!=='object'||typeof m.cid!=='string')return;
+  if(m.t==='hello'){
+    const name=String(m.name||'').slice(0,20).trim()||'Gast';
+    let p=S.players.find(p=>p.cid===m.cid);
+    if(!p){
+      if(S.players.length>=S.size||S.phase!=='lobby'){broadcast();return}
+      p={cid:m.cid,name};S.players.push(p);
+      if(S.players.length>=S.size)S.phase='rel';      // alle da: los geht's
+    }
+    p.name=name;broadcast();render();
+  } else if(m.t==='act'){
+    if(!S.players.some(p=>p.cid===m.cid))return;
+    apply(m.cid,m.a);broadcast();render();
+  }
+}
+function broadcast(){
+  if(!mq||!mq.connected||role!=='host')return;
+  S.ts=Date.now();
+  mq.publish(T()+'/state',JSON.stringify({t:'state',s:S}),{qos:1,retain:true});
+}
+function join(c){
+  role='guest';code=c.toUpperCase();S=null;ui.screen='game';ui.err='';ui.conn='connecting';render();
+  mqConnect(()=>{
+    mq.subscribe(T()+'/state',{qos:1});
+    sendHello();clearInterval(helloTimer);helloTimer=setInterval(()=>{if(!S||!S.players.some(p=>p.cid===myCid))sendHello()},3000);
+    clearTimeout(foundTimer);foundTimer=setTimeout(()=>{if(!S){ui.err='Kein Spiel mit dem Code '+code+' gefunden. Stimmt der Code, und ist das Spiel beim Gastgeber noch offen?';render()}},12000);
+  });
+}
+function sendHello(){if(mq&&mq.connected)mq.publish(T()+'/up',JSON.stringify({t:'hello',cid:myCid,name:myName}),{qos:1})}
+function onGuestState(m){
+  if(!m||m.t!=='state'||!m.s)return;
+  if(!S&&Date.now()-(m.s.ts||0)>90000)return;            // alter Spielstand von früher
+  const inGame=m.s.players.some(p=>p.cid===myCid);
+  if(!inGame&&(m.s.players.length>=m.s.size||m.s.phase!=='lobby')){ui.err='Dieses Spiel ist schon voll oder hat bereits begonnen.';S=null;render();return}
+  S=m.s;if(inGame){ui.err='';clearTimeout(foundTimer)}render();
+}
+function act(a){
+  if(role==='host'){apply(myCid,a);broadcast();render()}
+  else if(mq&&mq.connected){mq.publish(T()+'/up',JSON.stringify({t:'act',cid:myCid,a}),{qos:1})}
+  else{ui.conn='lost';render()}
+}
+
+/* ============================================================
+   ANZEIGE
+   ============================================================ */
+// {P}: im Duo das Gegenüber · in der Gruppe die Person im Rampenlicht (sie selbst sieht jemand anderen)
+function nameP(viewer){
+  if(duo())return pname(partner(viewer).cid);
+  const c=S.cur; return pname(viewer===c.target?c.alt:c.target);
+}
+function fill(txt,viewer){
+  const c=S.cur||{};
+  const O=duo()?pname(partner(c.target||viewer).cid):pname(c.alt);
+  return esc(txt).replace(/\{P\}/g,()=>esc(nameP(viewer)))
+    .replace(/\{T\}/g,'<span class="target">'+esc(pname(c.target))+'</span>')
+    .replace(/\{O\}/g,esc(O));
+}
+function avatar(p,opts={}){
+  const ini=esc((p.name||'?').trim().charAt(0).toUpperCase());
+  return `<div class="person ${opts.wait?'wait':''}"><div class="av ${opts.pulse?'pulse':''}" style="background:${colorOf(p.cid)}">${ini}${opts.ok?'<span class="ok">✓</span>':''}</div><div>${esc(p.name)}${p.cid===myCid?'<br><span class="mute">(du)</span>':''}</div></div>`;
+}
+function people(opts={}){
+  let h='<div class="people">'+S.players.map(p=>avatar(p,{ok:opts.done&&opts.done(p),wait:opts.done&&!opts.done(p),pulse:opts.pulse===p.cid})).join('');
+  if(opts.empty)for(let i=S.players.length;i<S.size;i++)h+=`<div class="person"><div class="av empty">?</div><div class="mute">frei</div></div>`;
+  return h+'</div>';
+}
+
+function render(){
+  // Nicht neu zeichnen, während jemand tippt (sonst schliesst sich die Tastatur)
+  const ae=document.activeElement;
+  if(ae&&ae.id==='ft'&&S&&S.cur&&ui.typingKey===S.cur.n+(S.cur.stage||'')&&S.phase==='play')return;
+  if(S&&S.cur)ui.typingKey=S.cur.n+(S.cur.stage||'');
+  if(ui.screen==='start')return renderStart();
+  if(ui.screen==='setup')return renderSetup();
+  if(!S){
+    $app.innerHTML=topBar()+(ui.err?`<div class="banner">${esc(ui.err)}</div><button class="btn ghost" onclick="location.href=location.pathname">Zurück zum Start</button>`
+      :`<div class="waiting"><span class="dots">Verbinde mit Spiel ${esc(code)}</span></div><p class="small mute" style="text-align:center">Das kann ein paar Sekunden dauern.</p>`);
+    return;
+  }
+  const ph=S.phase;
+  let h=topBar();
+  if(ui.err)h+=`<div class="banner">${esc(ui.err)}</div>`;
+  if(ui.conn==='lost'&&!ui.err)h+=`<div class="banner">Verbindung unterbrochen, verbinde neu …</div>`;
+  if(ui.editing)h+=viewRubrics(true);
+  else if(ph==='lobby')h+=viewLobby();
+  else if(ph==='rel')h+=viewRel();
+  else if(ph==='rubrics')h+=S.ready[myCid]?viewWaitPicks():viewRubrics(false);
+  else if(ph==='play')h+=viewPlay();
+  else if(ph==='break')h+=viewBreak();
+  else if(ph==='end')h+=viewEnd();
+  $app.innerHTML=h;
+  requestAnimationFrame(()=>document.querySelectorAll('.bar i[data-w]').forEach(el=>{setTimeout(()=>el.style.width=el.dataset.w+'%',60)}));
+  const qrEl=document.getElementById('qr');
+  if(qrEl&&ONLINE&&window.qrcode){const qr=qrcode(0,'M');qr.addData(joinUrl());qr.make();qrEl.innerHTML=qr.createSvgTag({cellSize:4,margin:0,scalable:true})}
+}
+function topBar(){
+  if(!S)return `<div class="top"><span><b style="color:var(--text)">Typisch Du</b></span></div>`;
+  return `<div class="top"><span><b style="color:var(--text)">Typisch Du</b> · Spiel ${esc(S.code)}</span>
+    <span class="pill">${S.phase==='lobby'?S.players.length+' von '+S.size+' da':S.players.length===2?'Duo':S.players.length+' Spieler'}${S.rel?' · '+esc(relName(S.rel)):''}</span></div>`;
+}
+const ONLINE=/^https?:$/.test(location.protocol)&&location.origin!=='null';
+const joinUrl=()=>location.origin+location.pathname+'?join='+(S?S.code:code);
+
+function renderStart(){
+  const jc=(new URLSearchParams(location.search).get('join')||'').toUpperCase();
+  $app.innerHTML=`
+    <h1>Typisch<br><em>Du.</em></h1>
+    <p class="mute">Das Fragenspiel für zwei oder die ganze Runde. Jeder spielt am eigenen Handy, jeder wählt geheim, was er will. Und manchmal wollten die anderen mehr als du.</p>
+    <div class="label">Dein Name</div>
+    <input type="text" id="nm" maxlength="20" placeholder="z.B. Manuel" value="${esc(myName)}" autocomplete="off">
+    ${jc?'':`<div class="label">Spielcode (nur zum Beitreten)</div><input type="text" id="cd" maxlength="5" placeholder="ABCDE" style="text-transform:uppercase;letter-spacing:4px">`}
+    <label class="check"><input type="checkbox" id="adult"><span>Ich bin mindestens 18 Jahre alt.</span></label>
+    ${jc?`<button class="btn" onclick="go('join','${esc(jc)}')">Spiel ${esc(jc)} beitreten</button>`
+       :`<button class="btn" onclick="go('setup')">Neues Spiel erstellen</button>
+         <button class="btn ghost" onclick="go('join')">Mit Code beitreten</button>`}
+    <p class="small mute" style="margin-top:22px">Für Erwachsene. Fragen von harmlos bis 18+. Was ihr seht, bestimmt ihr selbst.</p>`;
+}
+function go(mode,jc){
+  const n=document.getElementById('nm').value.trim();
+  if(!n){alertBox('Bitte gib deinen Namen ein.');return}
+  if(!document.getElementById('adult').checked){alertBox('Bitte bestätige, dass du mindestens 18 bist.');return}
+  myName=n.slice(0,20);store('td_name',myName);
+  if(mode==='setup'){ui.screen='setup';return render()}
+  const c=jc||(document.getElementById('cd')||{}).value||'';
+  if(c.trim().length!==5){alertBox('Bitte gib den 5-stelligen Spielcode ein.');return}
+  join(c.trim());
+}
+function alertBox(msg){let b=document.getElementById('ab');if(!b){b=document.createElement('div');b.id='ab';b.className='banner';$app.prepend(b)}b.textContent=msg}
+
+function renderSetup(){
+  const sizes=[2,3,4,5,6,7,8];
+  $app.innerHTML=`<div class="top"><span><b style="color:var(--text)">Typisch Du</b></span></div>
+    <h2>Wie viele spielen mit?</h2>
+    <p class="mute">Dich mitgezählt. Zu zweit spielt ihr im Duo, ab drei als Gruppe.</p>
+    <div class="sizes">${sizes.map(n=>`<button class="size ${wantSize===n?'on':''}" onclick="wantSize=${n};render()">${n}<small>${n===2?'Duo':'Gruppe'}</small></button>`).join('')}</div>
+    <div class="card small">${wantSize===2
+      ?'<b>Duo:</b> Ihr tippt gegenseitig, was der andere wählt. Eine Stimme reicht, damit eine Rubrik ins Spiel kommt.'
+      :'<b>Gruppe:</b> Live-Abstimmungen, wer am besten passt, und jede Runde steht jemand anderes im Rampenlicht. Rubriken kommen, wenn die Mehrheit sie will.'}</div>
+    <h2 style="margin-top:22px">Wie viele Runden?</h2>
+    <p class="mute">Eine Runde hat ${ROUND} Fragen. Nach jeder Runde gibt's einen Zwischenstand.</p>
+    <div class="sizes" style="grid-template-columns:repeat(3,1fr)">${[1,2,3].map(n=>`<button class="size ${wantRounds===n?'on':''}" onclick="wantRounds=${n};render()">${n}<small>${n*ROUND} Fragen · ca. ${n*25} Min.</small></button>`).join('')}</div>
+    <button class="btn" onclick="host(wantSize,wantRounds)">Spiel erstellen</button>
+    <button class="btn ghost" onclick="ui.screen='start';render()">Zurück</button>`;
+}
+
+function viewLobby(){
+  const n=S.players.length, ready=role!=='host'||(mq&&mq.connected);
+  if(role!=='host')return waitRoom('Gleich geht\'s los',`Warte, bis alle da sind (${n} von ${S.size}).`,{empty:true});
+  return `<h2>Lade deine Leute ein</h2>
+    <p class="mute">QR-Code scannen lassen oder den Code durchgeben.</p>
+    <div class="card" style="text-align:center">
+      <div class="code">${esc(S.code)}</div>
+      ${ONLINE?'<div class="qr" id="qr"></div>':'<p class="small mute">QR-Code und Link funktionieren erst, wenn das Spiel online ist.</p>'}
+      ${ready?'':'<div class="small mute"><span class="dots">Verbinde mit dem Server</span></div>'}
+      ${ONLINE?'<button class="btn small ghost" style="margin-top:8px" onclick="share()">Link teilen</button>':''}
+    </div>
+    <div class="label" style="text-align:center">${n} von ${S.size} da</div>
+    ${people({empty:true})}
+    ${S.size>2&&n>=3&&n<S.size?`<button class="btn ghost" onclick="act({k:'start'})">Nicht warten, mit ${n} starten</button>`:''}`;
+}
+function share(){
+  const u=joinUrl();
+  if(navigator.share)navigator.share({title:'Typisch Du',text:'Spiel mit! Code '+S.code,url:u}).catch(()=>{});
+  else{try{navigator.clipboard.writeText(u);alertBox('Link kopiert.')}catch(e){alertBox(u)}}
+}
+
+// Warteraum für alle, die gerade nichts tun müssen
+function waitRoom(title,sub,opts={}){
+  const t=TEASERS[ui.tease%TEASERS.length];
+  return `<h2>${title}</h2><p class="mute">${sub}</p>
+    ${people(opts)}
+    <div class="card"><div class="small mute">Vorgeschmack</div><div class="teaser">«${esc(t)}»</div></div>
+    <div class="card"><div class="small mute">So läuft's</div><ol class="steps">
+      <li>${esc(hostName())} wählt, wie ihr zueinander steht. Das bestimmt, welche Fragen möglich sind.</li>
+      <li>Jeder wählt geheim seine Rubriken. Niemand sieht, wer was gewählt hat.</li>
+      <li>${S.players.length>2||S.size>2?'Was die Mehrheit will, kommt dran. Auch wenn du es nicht gewählt hast.':'Was einer von euch will, kommt dran. Auch wenn du es nicht gewählt hast.'}</li>
+      <li>Punkte gibt's für richtige Tipps, für Stimmen mit der Mehrheit und für gute Antworten, die die anderen mit 1 bis 5 Sternen bewerten. Am Schluss gewinnt, wer die meisten hat.</li>
+      <li>Alle ${JOKER_EVERY} Fragen gibt's einen Joker zum Aussetzen. 18+ frühestens ab Frage ${SPICY_FROM}.</li>
+    </ol></div>`;
+}
+setInterval(()=>{const el=document.querySelector('.teaser');if(el){ui.tease++;el.textContent='«'+TEASERS[ui.tease%TEASERS.length]+'»';el.style.animation='none';void el.offsetWidth;el.style.animation=''}},4500);
+
+function viewRel(){
+  if(role!=='host')return waitRoom('Gleich geht\'s los',`<span class="dots">${esc(hostName())} wählt gerade, wie ihr zueinander steht</span>`,{pulse:S.host});
+  const list=RELS.filter(r=>duo()?r.duo:r.grp);
+  return `<h2>Wie steht ihr zueinander?</h2>
+    <p class="mute">Das bestimmt, welche Fragen überhaupt möglich sind.</p>
+    <div class="rels">${list.map(r=>`<button class="rel" onclick="act({k:'rel',rel:'${r.id}'})"><strong>${r.name}</strong><span>${r.sub}</span></button>`).join('')}</div>`;
+}
+
+function viewRubrics(editing){
+  if(!ui.picks)ui.picks=(S.picks[myCid]||[]).slice();
+  const groups=['Leicht','Persönlich','18+'].filter(g=>RUBRICS.some(r=>r.group===g&&rubricOk(r.id)));
+  return `<h2>${editing?'Deine Rubriken anpassen':'Was willst du heute?'}</h2>
+    <p class="mute">Geheim. Niemand sieht, was du gewählt hast. ${duo()?'Eine Stimme reicht, damit eine Rubrik ins Spiel kommt.':'Was die Mehrheit wählt, kommt ins Spiel.'} ${S.rel==='familie'?'':'18+ kommt frühestens ab Frage '+SPICY_FROM+'.'}</p>
+    ${groups.map(g=>`<div class="group"><h3>${g}</h3><div class="chips">${RUBRICS.filter(r=>r.group===g&&rubricOk(r.id)).map(r=>
+      `<button class="chip ${r.spicy?'spicy':''} ${ui.picks.includes(r.id)?'on':''}" onclick="togglePick('${r.id}')">${r.name}</button>`).join('')}</div></div>`).join('')}
+    <button class="btn" ${ui.picks.length?'':'disabled'} onclick="sendPicks()">${editing?'Speichern':'Fertig, geheim abschicken'}</button>
+    ${editing?'<button class="btn ghost" onclick="ui.editing=false;ui.picks=null;render()">Abbrechen</button>':''}`;
+}
+function togglePick(id){const i=ui.picks.indexOf(id);i>=0?ui.picks.splice(i,1):ui.picks.push(id);render()}
+function sendPicks(){act({k:'picks',picks:ui.picks.slice()});ui.picks=null;ui.editing=false;render()}
+function viewWaitPicks(){
+  const open=S.players.filter(p=>!S.ready[p.cid]).length;
+  return waitRoom('Abgeschickt.',`Deine Auswahl bleibt geheim. <span class="dots">Noch ${open} am Wählen</span>`,{done:p=>!!S.ready[p.cid]});
+}
+
+function viewPlay(){
+  const c=S.cur; if(!c)return `<div class="waiting">Keine passenden Fragen mehr.</div>`;
+  const q=Q[c.id], rub=RUBRICS.find(r=>r.id===q.c), n=S.players.length;
+  if(ui.lastQ!==c.n+(c.stage||'')){ui.lastQ=c.n+(c.stage||'');ui.self=null;ui.guess=null;ui.vote=null;ui.order=null;ui.scale=null;ui.marks=null;if(!c.stage)ui.text=''}
+  const inR=S.done%ROUND+1, myPts=S.pts[myCid]||0;
+  const rank=1+S.players.filter(p=>(S.pts[p.cid]||0)>myPts).length;
+  const w8=weights(), spicyOn=SPICY.some(r=>w8[r])&&S.rel!=='familie', toSpicy=SPICY_FROM-c.n;
+  let h=`<div class="prog"><div class="row2"><span>${S.rounds>1?'Runde '+S.round+' von '+S.rounds+' · ':''}Frage <b>${inR}</b> von ${ROUND}</span><span><b>${myPts}</b> Punkte · Platz ${rank}</span></div>
+    <div class="track"><i style="width:${(inR-1)/ROUND*100}%"></i></div>
+    ${spicyOn&&toSpicy>0&&toSpicy<=4?`<div class="small" style="margin-top:6px;color:var(--hot2)">🔥 18+ in ${toSpicy} ${toSpicy===1?'Frage':'Fragen'}</div>`:''}</div>`;
+  if(S.jokerBy&&S.jokerBy.n<c.n)h+=`<div class="announce">🃏 ${esc(S.jokerBy.name)} hat einen Joker gezogen. Neue Frage!</div>`;
+  if(c.announce)h+=`<div class="announce">🔥 Ab jetzt wird's spicy. ${duo()?(c.wanted>1?'Ihr wolltet das beide.':'Einer von euch wollte das …'):c.wanted+' von '+n+' wollten das. Wer wohl?'}</div>`;
+  const spot=(!duo()&&(q.t==='l'||q.t==='w'))||['s','k','m'].includes(q.t)||(q.t==='f'&&q.qs);
+  h+=`<div class="card qcard"><div class="qtype">${TYPE_LABEL[q.t]} · ${esc(rub.name)}</div>`;
+  if(spot)h+=`<div class="small" style="margin-top:6px">Im Rampenlicht: <span class="target">${esc(pname(c.target))}</span></div>`;
+  h+=q.t==='l'?`<div class="qtext">Lieber …</div>`:`<div class="qtext">${fill(q.qs&&myCid===c.target?q.qs:q.q,myCid)}</div>`;
+  h+=`<div class="wanted">Frage ${c.n} · ${duo()?(c.wanted>1?'von euch beiden gewünscht':'von einem von euch gewünscht'):'von '+c.wanted+' von '+n+' gewünscht'}</div></div>`;
+
+  const mine=c.ans[myCid];
+  const doneList=()=>c.revealed?'':people({done:p=>c.ans[p.cid]!==undefined});
+  const waitMsg=()=>{const open=S.players.filter(p=>c.ans[p.cid]===undefined);return `<div class="waiting"><span class="dots">${open.length===1?esc(open[0].name)+' überlegt noch':'Noch '+open.length+' am Überlegen'}</span></div>`+doneList()};
+
+  if(q.t==='l'||q.t==='w'){
+    const opts=q.t==='l'?[q.a,q.b]:q.o;
+    const mkOpt=(t,i,key,viewer)=>(q.t==='l'&&i===1?'<div class="or">oder</div>':'')+`<button class="opt ${q.t==='l'?'ab':''} ${ui[key]===i?'sel':''}" onclick="ui.${key}=${i};render()">${fill(t,viewer)}</button>`;
+    if(!c.revealed&&mine===undefined){
+      if(duo()){
+        const o=partner(myCid);
+        h+=`<div class="label">Du – was nimmst du?</div>`+opts.map((t,i)=>mkOpt(t,i,'self',myCid)).join('');
+        h+=`<div class="label">Und was nimmt ${esc(o.name)}? Tipp!</div>`+opts.map((t,i)=>mkOpt(t,i,'guess',o.cid)).join('');
+        h+=`<button class="btn" ${ui.self!=null&&ui.guess!=null?'':'disabled'} onclick="act({k:'answer',v:{self:ui.self,guess:ui.guess}})">Geheim abschicken</button>`;
+      } else if(q.t==='w'&&myCid!==c.target){
+        h+=`<div class="label">Was antwortet ${esc(pname(c.target))}? Tipp!</div>`+opts.map((t,i)=>mkOpt(t,i,'guess',c.target)).join('');
+        h+=`<button class="btn" ${ui.guess!=null?'':'disabled'} onclick="act({k:'answer',v:{guess:ui.guess}})">Tipp abgeben</button>`;
+      } else {
+        h+=`<div class="label">${q.t==='w'?'Du bist im Rampenlicht. Was stimmt für dich?':'Was nimmst du?'}</div>`+opts.map((t,i)=>mkOpt(t,i,'self',myCid)).join('');
+        h+=`<button class="btn" ${ui.self!=null?'':'disabled'} onclick="act({k:'answer',v:{self:ui.self}})">Geheim abschicken</button>`;
+      }
+    } else if(!c.revealed){
+      h+=waitMsg();
+    } else if(duo()){
+      h+=`<div class="card">`+S.players.map(p=>{const po=partner(p.cid),a=c.ans[p.cid],b=c.ans[po.cid];
+        return `<div class="reveal-line"><span><b>${esc(p.name)}</b> nimmt:<br>${fill(opts[a.self],p.cid)}</span></div>
+          <div class="reveal-line small"><span>${esc(po.name)} hat getippt: ${fill(opts[b.guess],p.cid)}</span><span class="${b.guess===a.self?'hit':'miss'}">${b.guess===a.self?'✓ richtig':'✗ daneben'}</span></div>`}).join('')+`</div>`;
+      const ok=p=>c.ans[partner(p.cid).cid].guess===c.ans[p.cid].self;
+      h+=`<div class="verdict">${S.players.every(ok)?'Ihr kennt euch. 🔥':!S.players.some(ok)?'Komplett daneben. Erklärt euch!':'Halb gekannt. Wer muss sich erklären?'}</div>`;
+      h+=nextBtn(c);
+    } else if(q.t==='w'){
+      const sol=c.ans[c.target].self, rest=others(c.target);
+      const right=rest.filter(p=>c.ans[p.cid].guess===sol);
+      h+=`<div class="card"><div class="small mute">${esc(pname(c.target))} hat geantwortet:</div><div class="qtext" style="font-size:22px">${fill(opts[sol],c.target)}</div></div>`;
+      h+=opts.map((t,i)=>{const who=rest.filter(p=>c.ans[p.cid].guess===i);return `<div class="bar"><i data-w="${who.length/rest.length*100}"></i><div class="in"><span>${fill(t,c.target)}${i===sol?' ✓':''}<span class="who">${who.map(p=>esc(p.name)).join(', ')||'–'}</span></span><span>${who.length}</span></div></div>`}).join('');
+      h+=`<div class="verdict">${right.length===rest.length?'Alle wussten es. Typisch '+esc(pname(c.target))+'!':!right.length?'Niemand kennt '+esc(pname(c.target))+'. Erklär dich!':right.map(p=>esc(p.name)).join(' & ')+' '+(right.length>1?'kennen':'kennt')+' '+esc(pname(c.target))+' am besten.'}</div>`;
+      h+=nextBtn(c);
+    } else {
+      h+=opts.map((t,i)=>{const who=S.players.filter(p=>c.ans[p.cid].self===i);return `<div class="bar"><i data-w="${who.length/n*100}"></i><div class="in"><span>${fill(t,myCid)}<span class="who">${who.map(p=>esc(p.name)).join(', ')||'–'}</span></span><span>${who.length}</span></div></div>`}).join('');
+      const a=S.players.filter(p=>c.ans[p.cid].self===0).length, b=n-a;
+      h+=`<div class="verdict">${a===b?'Patt! Die Gruppe ist gespalten.':Math.max(a,b)===n?'Einstimmig!':'Die Minderheit muss sich erklären.'}</div>`;
+      h+=nextBtn(c);
+    }
+  } else if(q.t==='b'){
+    if(!c.revealed&&mine===undefined){
+      h+=S.players.map(p=>`<button class="opt ${ui.vote===p.cid?'sel':''}" onclick="ui.vote='${p.cid}';render()">${esc(p.name)}${p.cid===myCid?' (ich)':''}</button>`).join('');
+      h+=`<button class="btn" ${ui.vote?'':'disabled'} onclick="act({k:'answer',v:ui.vote})">Abstimmen</button>`;
+    } else if(!c.revealed){
+      h+=waitMsg();
+    } else {
+      const cnt={};S.players.forEach(p=>cnt[c.ans[p.cid]]=(cnt[c.ans[p.cid]]||0)+1);
+      const sorted=S.players.slice().sort((a,b)=>(cnt[b.cid]||0)-(cnt[a.cid]||0));
+      h+=sorted.map(p=>{const k=cnt[p.cid]||0;return `<div class="bar"><i data-w="${k/n*100}"></i><div class="in"><span>${esc(p.name)}</span><span>${k}</span></div></div>`}).join('');
+      const top=cnt[sorted[0].cid]||0, tie=sorted.filter(p=>(cnt[p.cid]||0)===top).length>1;
+      h+=`<div class="verdict">${duo()?(c.ans[S.players[0].cid]===c.ans[S.players[1].cid]?'Einig. Typisch '+esc(sorted[0].name)+'!':'Uneinig! Wer hat recht?'):tie?'Gleichstand! Ausdiskutieren.':'Typisch '+esc(sorted[0].name)+'!'}</div>`;
+      h+=nextBtn(c);
+    }
+  } else if(q.t==='f'){
+    h+=viewFree(c,q,waitMsg);
+  } else if(q.t==='s'||q.t==='k'||q.t==='m'){
+    h+=viewTarget(c,q,waitMsg);
+  } else if(q.t==='r'){
+    const tn=esc(pname(c.target));
+    if(!c.revealed&&mine===undefined){
+      if(c.target===myCid){
+        h+=`<p class="mute" style="text-align:center">Du bist dran. Antworte laut. Die anderen bewerten danach, wie gut deine Antwort war.</p>`;
+        h+=`<button class="btn" onclick="act({k:'answer',v:'done'})">Ich habe geantwortet</button>`;
+      } else {
+        h+=`<p class="mute" style="text-align:center">${tn} antwortet laut. Hör gut zu und hak nach.</p>`;
+        h+=`<div class="label">Wie gut war die Antwort? Ehrlich, berechtigt, sinnvoll?</div>`;
+        h+=`<div class="sizes" style="grid-template-columns:repeat(5,1fr)">${[1,2,3,4,5].map(v=>`<button class="size ${ui.vote===v?'on':''}" onclick="ui.vote=${v};render()">${v}<small>${['naja','mau','ok','gut','top'][v-1]}</small></button>`).join('')}</div>`;
+        h+=`<button class="btn" ${ui.vote?'':'disabled'} onclick="act({k:'answer',v:ui.vote})">Bewertung abgeben</button>`;
+      }
+    } else if(!c.revealed){
+      h+=waitMsg();
+    } else {
+      const raters=others(c.target), vals=raters.map(p=>+c.ans[p.cid]).filter(v=>v>=1&&v<=5);
+      const avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:0;
+      h+=`<div class="card" style="text-align:center"><div class="small mute">Bewertung für ${tn}</div><div class="stat">${avg.toFixed(1).replace('.0','')} / 5</div><div style="font-size:24px;letter-spacing:4px">${'★'.repeat(Math.round(avg))}<span class="mute">${'★'.repeat(5-Math.round(avg))}</span></div></div>`;
+      if(raters.length>1)h+=[5,4,3,2,1].map(v=>{const k=vals.filter(x=>x===v).length;return `<div class="bar"><i data-w="${k/vals.length*100}"></i><div class="in"><span>${v} ★</span><span>${k}</span></div></div>`}).join('');
+      h+=`<div class="verdict">${avg>=4.5?'Volltreffer!':avg>=3.5?'Stark geantwortet.':avg>=2.5?'Geht so. Da geht mehr.':'Durchgefallen! Nochmals erklären.'}</div>`;
+      h+=nextBtn(c);
+    }
+  }
+
+  const j=jokersOf(myCid), toNext=JOKER_EVERY-(S.done%JOKER_EVERY);
+  const canJ=j>0&&!c.revealed;
+  h+=`<div class="foot">
+    <button class="joker" ${canJ?'':'disabled'} onclick="act({k:'joker'})">🃏 Joker ${j>0?'('+j+')':'· noch '+toNext}</button>
+    <span><button class="link" onclick="ui.editing=true;render()">Rubriken</button>${role==='host'?' · <button class="link" onclick="if(confirmEnd())act({k:\'end\'})">Beenden</button>':''}</span></div>`;
+  return h;
+}
+/* ---------- Freitext ---------- */
+function viewFree(c,q,waitMsg){
+  let h='';
+  if(c.stage!=='vote'&&!c.revealed){
+    if(c.ans[myCid]===undefined){
+      h+=`<textarea id="ft" maxlength="140" rows="3" placeholder="Deine Antwort …" oninput="ui.text=this.value;document.getElementById('ftb').disabled=!this.value.trim()" style="width:100%;font:inherit;font-size:18px;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg2);color:var(--text);resize:none">${esc(ui.text||'')}</textarea>
+        <div class="small mute">Anonym. Erst nach der Abstimmung sieht man, wer was geschrieben hat.</div>
+        <button class="btn" id="ftb" ${ui.text&&ui.text.trim()?'':'disabled'} onclick="act({k:'answer',v:ui.text});ui.text=''">Abschicken</button>`;
+    } else h+=waitMsg();
+    return h;
+  }
+  const order=c.order||S.players.map(p=>p.cid);
+  if(!c.revealed){
+    if(c.v2[myCid]===undefined){
+      if(duo()){
+        const o=partner(myCid);
+        h+=`<div class="label">Die Antwort von ${esc(o.name)}:</div><div class="card"><div class="qtext" style="font-size:21px">«${esc(c.ans[o.cid])}»</div></div>
+          <div class="label">Wie gut ist sie?</div><div class="sizes" style="grid-template-columns:repeat(5,1fr)">${[1,2,3,4,5].map(v=>`<button class="size ${ui.vote===v?'on':''}" onclick="ui.vote=${v};render()">${v}<small>${['naja','mau','ok','gut','top'][v-1]}</small></button>`).join('')}</div>
+          <button class="btn" ${ui.vote?'':'disabled'} onclick="act({k:'vote2',v:ui.vote})">Bewerten</button>`;
+      } else {
+        h+=`<div class="label">Welche Antwort ist die beste? (Deine eigene kannst du nicht wählen.)</div>`;
+        h+=order.map(id=>id===myCid?`<div class="opt" style="opacity:.45">«${esc(c.ans[id])}» <span class="small">(deine)</span></div>`
+          :`<button class="opt ${ui.vote===id?'sel':''}" onclick="ui.vote='${id}';render()">«${esc(c.ans[id])}»</button>`).join('');
+        h+=`<button class="btn" ${ui.vote&&ui.vote!==myCid?'':'disabled'} onclick="act({k:'vote2',v:ui.vote})">Abstimmen</button>`;
+      }
+    } else {
+      const open=S.players.filter(p=>c.v2[p.cid]===undefined);
+      h+=`<div class="waiting"><span class="dots">Noch ${open.length} am Abstimmen</span></div>`+people({done:p=>c.v2[p.cid]!==undefined});
+    }
+    return h;
+  }
+  if(duo()){
+    h+=S.players.map(p=>{const st=c.v2[partner(p.cid).cid];return `<div class="card"><div class="small mute">${esc(p.name)} schrieb</div><div class="qtext" style="font-size:20px">«${esc(c.ans[p.cid])}»</div><div style="color:var(--gold)">${'★'.repeat(st)}<span class="mute">${'★'.repeat(5-st)}</span></div></div>`}).join('');
+  } else {
+    const votes={};S.players.forEach(p=>{const v=c.v2[p.cid];votes[v]=(votes[v]||0)+1});
+    const sorted=order.slice().sort((a,b)=>(votes[b]||0)-(votes[a]||0));
+    h+=sorted.map((id,i)=>`<div class="bar"><i data-w="${(votes[id]||0)/(S.players.length-1)*100}"></i><div class="in"><span>«${esc(c.ans[id])}»<span class="who">${esc(pname(id))}</span></span><span>${votes[id]||0}</span></div></div>`).join('');
+    const top=votes[sorted[0]]||0, tie=sorted.filter(id=>(votes[id]||0)===top).length>1;
+    h+=`<div class="verdict">${tie?'Gleichstand! Mehrere Treffer.':'Beste Antwort: '+esc(pname(sorted[0]))+'!'}</div>`;
+  }
+  return h+nextBtn(c);
+}
+
+/* ---------- Sortieren, Skala, Markieren (Rampenlicht-Person vs. Tipps) ---------- */
+function viewTarget(c,q,waitMsg){
+  const tn=esc(pname(c.target)), me=myCid===c.target;
+  let h='';
+  if(!c.revealed&&c.ans[myCid]===undefined){
+    h+=`<div class="label">${me?'Du bist im Rampenlicht. Sei ehrlich.':'Was sagt '+tn+'? Tipp!'}</div>`;
+    if(q.t==='s'){
+      if(!ui.order)ui.order=[];
+      h+=`<div class="small mute">Tippe der Reihe nach an: zuerst «${esc(q.hi)}», zuletzt «${esc(q.lo)}».</div>`;
+      h+=q.o.map((t,i)=>{const pos=ui.order.indexOf(i);return `<button class="opt ${pos>=0?'sel':''}" onclick="sortTap(${i})"><b style="display:inline-block;width:28px;color:var(--hot2)">${pos>=0?pos+1+'.':'·'}</b>${esc(t)}</button>`}).join('');
+      h+=`<div class="row" style="display:flex;gap:10px"><button class="btn ghost" style="flex:1" onclick="ui.order=[];render()">Neu</button><button class="btn" style="flex:2" ${ui.order.length===q.o.length?'':'disabled'} onclick="act({k:'answer',v:ui.order.slice()})">${me?'Abschicken':'Tipp abgeben'}</button></div>`;
+    } else if(q.t==='k'){
+      if(ui.scale==null)ui.scale=5;
+      h+=`<div class="stat" id="kv">${ui.scale}</div>
+        <input type="range" min="0" max="10" step="1" value="${ui.scale}" oninput="ui.scale=+this.value;document.getElementById('kv').textContent=this.value" style="width:100%;accent-color:var(--hot);height:36px">
+        <div style="display:flex;justify-content:space-between" class="small mute"><span>0 · ${esc(q.lo)}</span><span>${esc(q.hi)} · 10</span></div>
+        <button class="btn" onclick="act({k:'answer',v:ui.scale})">${me?'Abschicken':'Tipp abgeben'}</button>`;
+    } else {
+      if(!ui.marks)ui.marks=[];
+      h+=`<div class="small mute">Markiere alles, was ${me?'auf dich':'auf '+tn} zutrifft. Auch nichts ist möglich.</div><div class="chips">`+
+        q.o.map((t,i)=>`<button class="chip ${ui.marks.includes(i)?'on':''}" onclick="markTap(${i})">${esc(t)}</button>`).join('')+`</div>
+        <button class="btn" onclick="act({k:'answer',v:ui.marks.slice()})">${me?'Abschicken':'Tipp abgeben'} (${ui.marks.length} markiert)</button>`;
+    }
+    return h;
+  }
+  if(!c.revealed)return waitMsg();
+  const sol=c.ans[c.target], rest=others(c.target), g=c.gain||{};
+  if(q.t==='s'){
+    h+=`<div class="card"><div class="small mute">So sortiert ${tn}:</div>`+sol.map((i,k)=>`<div class="reveal-line"><span><b style="color:var(--hot2)">${k+1}.</b> ${esc(q.o[i])}</span></div>`).join('')+`</div>`;
+    h+=`<div class="card">`+rest.map(p=>{const k=sol.filter((x,i)=>c.ans[p.cid][i]===x).length;return `<div class="reveal-line"><span>${esc(p.name)}</span><span class="${k===sol.length?'hit':k>=2?'':'miss'}">${k} von ${sol.length} richtig</span></div>`}).join('')+`</div>`;
+  } else if(q.t==='k'){
+    h+=`<div class="card" style="text-align:center"><div class="small mute">${tn} sagt</div><div class="stat">${+sol} / 10</div></div>`;
+    h+=rest.slice().sort((a,b)=>Math.abs(c.ans[a.cid]-sol)-Math.abs(c.ans[b.cid]-sol)).map(p=>{const v=+c.ans[p.cid];return `<div class="bar"><i data-w="${v*10}"></i><div class="in"><span>${esc(p.name)}${g[p.cid]?' 🎯':''}</span><span>${v}</span></div></div>`}).join('');
+  } else {
+    h+=`<div class="card"><div class="small mute">Das trifft auf ${tn} zu:</div><div class="chips">`+q.o.map((t,i)=>`<span class="chip ${sol.includes(i)?'on':''}" style="cursor:default">${sol.includes(i)?'✓ ':''}${esc(t)}</span>`).join('')+`</div>${sol.length?'':'<div class="small mute">Nichts davon. Wirklich?</div>'}</div>`;
+    h+=`<div class="card">`+rest.map(p=>{const gs=c.ans[p.cid]||[];let k=0;q.o.forEach((_,i)=>{if(sol.includes(i)===gs.includes(i))k++});return `<div class="reveal-line"><span>${esc(p.name)}</span><span class="${k===q.o.length?'hit':k>=q.o.length-2?'':'miss'}">${k} von ${q.o.length} richtig</span></div>`}).join('')+`</div>`;
+  }
+  const best=rest.filter(p=>g[p.cid]).sort((a,b)=>g[b.cid]-g[a.cid]);
+  h+=`<div class="verdict">${best.length?(best.length===rest.length&&rest.length>1?'Alle lagen gut. Typisch '+tn+'!':esc(best[0].name)+' kennt '+tn+' am besten.'):'Niemand lag richtig. '+tn+', erklär dich!'}</div>`;
+  return h+nextBtn(c);
+}
+function sortTap(i){const k=ui.order.indexOf(i);if(k>=0)ui.order.splice(k);else ui.order.push(i);render()}
+function markTap(i){const k=ui.marks.indexOf(i);k>=0?ui.marks.splice(k,1):ui.marks.push(i);render()}
+
+function nextBtn(c){
+  const g=(c.gain||{})[myCid]||0, last=S.done%ROUND===ROUND-1;
+  return (g?`<div class="gain">+${g} ${g>1?'Punkte':'Punkt'} für dich</div>`:'')+`<button class="btn" onclick="act({k:'next',n:${c.n}})">${last?'Runde abschliessen':'Nächste Frage'}</button>`}
+function board(){
+  const sorted=S.players.slice().sort((a,b)=>(S.pts[b.cid]||0)-(S.pts[a.cid]||0));
+  const md=['🥇','🥈','🥉'];
+  return `<div class="card board">`+sorted.map((p,i)=>`<div class="reveal-line"><span><span class="medal">${md[i]||(i+1)+'.'}</span>${esc(p.name)}${p.cid===myCid?' <span class="mute">(du)</span>':''}</span><b>${S.pts[p.cid]||0}</b></div>`).join('')+`</div>`;
+}
+function titles(){
+  const t=[], best=(obj,filt)=>{let b=null;S.players.forEach(p=>{const v=obj(p);if(v!=null&&v>0&&(!b||v>b.v))b={p,v}});return b};
+  const gl=best(p=>S.hits[p.cid]||0); if(gl)t.push(['🔮 Gedankenleser',gl.p.name,gl.v+' richtige Tipps']);
+  const er=best(p=>S.rateCnt[p.cid]?S.rateSum[p.cid]/S.rateCnt[p.cid]:null); if(er)t.push(['🎤 Beste Antworten',er.p.name,er.v.toFixed(1)+' Sterne im Schnitt']);
+  const ty=best(p=>S.votesFor[p.cid]||0); if(ty&&!duo())t.push(['👑 Typisch '+ty.p.name,ty.p.name,ty.v+'-mal gewählt bei den Abstimmungen']);
+  const jk=best(p=>S.usedJ[p.cid]||0); if(jk&&jk.v>=2)t.push(['🃏 Joker-Feigling',jk.p.name,jk.v+' Fragen ausgelassen']);
+  return t.length?`<div class="titles">${t.map(x=>`<div class="title"><b>${esc(x[0])}</b><span>${esc(x[1])} · ${esc(x[2])}</span></div>`).join('')}</div>`:'';
+}
+function viewBreak(){
+  const lead=S.players.slice().sort((a,b)=>(S.pts[b.cid]||0)-(S.pts[a.cid]||0))[0];
+  let h=`<h2>Runde ${S.round} von ${S.rounds} geschafft.</h2><p class="mute">${esc(lead.name)} führt. Noch ${S.rounds-S.round} ${S.rounds-S.round===1?'Runde':'Runden'}, alles ist noch offen.</p>`;
+  h+=board()+titles();
+  if(role==='host')h+=`<button class="btn" onclick="act({k:'round'})">Runde ${S.round+1} starten</button><button class="btn ghost" onclick="act({k:'end'})">Hier aufhören</button>`;
+  else h+=`<div class="waiting"><span class="dots">${esc(hostName())} startet gleich die nächste Runde</span></div>`;
+  return h;
+}
+function confirmEnd(){return ui.endArmed?(ui.endArmed=false,true):(ui.endArmed=true,alertBox('Nochmals auf «Beenden» tippen, um die Runde zu beenden.'),setTimeout(()=>ui.endArmed=false,4000),false)}
+
+function viewEnd(){
+  const sorted=S.players.slice().sort((a,b)=>(S.pts[b.cid]||0)-(S.pts[a.cid]||0));
+  const top=S.pts[sorted[0].cid]||0, winners=sorted.filter(p=>(S.pts[p.cid]||0)===top);
+  let h=`<div class="card" style="text-align:center"><div class="small mute">${winners.length>1?'Gleichstand an der Spitze':'Gewonnen hat'}</div><div class="stat">🏆 ${winners.map(p=>esc(p.name)).join(' & ')}</div><div class="small mute">${top} Punkte · ${S.done} Fragen gespielt</div></div>`;
+  if(duo()){
+    const pct=p=>{const t=S.tries[p.cid]||0;return t?Math.round((S.hits[p.cid]||0)/t*100):0};
+    const both=Math.round((pct(S.players[0])+pct(S.players[1]))/2);
+    h+=`<div class="card" style="text-align:center"><div class="small mute">So gut kennt ihr euch</div><div class="stat">${both}%</div><div class="small mute">${S.players.map(p=>esc(p.name)+': '+pct(p)+'%').join(' · ')}</div></div>`;
+  }
+  h+=board()+titles();
+  if(role==='host')h+=`<button class="btn" onclick="act({k:'more'})">Noch eine Runde</button>`;
+  else h+=`<div class="waiting">${esc(hostName())} entscheidet, ob ihr weiterspielt.</div>`;
+  return h+`<button class="btn ghost" onclick="location.href=location.pathname">Neues Spiel</button>`;
+}
+
+render();
+</script>
+</body>
+</html>
