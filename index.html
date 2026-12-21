@@ -117,9 +117,10 @@ input[type=text]:focus{border-color:var(--hot)}
 /* ============================================================
    BEZIEHUNGEN & RUBRIKEN
    ============================================================ */
-const ALL=['kennenlernen','bekannte','freunde','beste','paar','plus','familie'];
-const NOFAM=['kennenlernen','bekannte','freunde','beste','paar','plus'];
-const WIR=['freunde','beste','paar','plus','familie'];
+const ALL=['kennenlernen','bekannte','freunde','beste','paar','plus','familie','bros','ladys'];
+const NOFAM=['kennenlernen','bekannte','freunde','beste','paar','plus','bros','ladys'];
+const BRO=['bros'], LADY=['ladys'];
+const WIR=['freunde','beste','paar','plus','familie','bros','ladys'];
 const NAH=['paar','plus'];
 
 const RELS=[
@@ -130,10 +131,14 @@ const RELS=[
   {id:'paar',name:'Paar',sub:'Ihr seid zusammen',duo:true},
   {id:'plus',name:'Freundschaft+',sub:'Mehr als Freunde',duo:true},
   {id:'familie',name:'Familie',sub:'Ohne 18+-Fragen',duo:true},
+  {id:'bros',name:'Bro-Abend',sub:'Nur Jungs',duo:true},
+  {id:'ladys',name:'Ladys-Night',sub:'Nur Mädels',duo:true},
   {id:'freunde',name:'Freundesgruppe',sub:'Die übliche Runde',grp:true},
   {id:'beste',name:'Beste Freunde',sub:'Keine Geheimnisse',grp:true},
   {id:'bekannte',name:'Gemischte Runde',sub:'Nicht alle kennen sich',grp:true},
-  {id:'familie',name:'Familie',sub:'Ohne 18+-Fragen',grp:true}
+  {id:'familie',name:'Familie',sub:'Ohne 18+-Fragen',grp:true},
+  {id:'bros',name:'Bro-Abend',sub:'Nur Jungs',grp:true},
+  {id:'ladys',name:'Ladys-Night',sub:'Nur Mädels',grp:true}
 ];
 const relName=id=>{const r=RELS.find(r=>r.id===id&&(S&&S.players.length>2?r.grp:r.duo))||RELS.find(r=>r.id===id);return r?r.name:''};
 
@@ -585,6 +590,207 @@ const Q=[
 {t:'f',c:'peinlich',r:ALL,d:1,q:'Was ist {T}s peinlichste Angewohnheit?',qs:'Was ist deine peinlichste Angewohnheit?'},
 {t:'f',c:'peinlich',r:ALL,d:2,q:'Was würde {T} niemals freiwillig zugeben?',qs:'Was würdest du niemals freiwillig zugeben? Jetzt ist die Chance.'},
 {t:'s',c:'peinlich',r:ALL,d:1,q:'Was wäre {T} am unangenehmsten?',qs:'Was wäre dir am unangenehmsten?',o:['Der Chef sieht deinen Suchverlauf','Die Eltern lesen deine Chats','Der Ex sieht deine Fotos','Die Freunde hören deine Sprachnachrichten'],hi:'am schlimmsten',lo:'halb so wild'},
+/* ===================== BRO-ABEND ===================== */
+{t:'b',c:'lachen',r:BRO,d:1,q:'Wer von euch verbrennt beim Grillieren das Fleisch und nennt es trotzdem «medium»?'},
+{t:'b',c:'lachen',r:BRO,d:1,q:'Wer von euch hat die peinlichste Gym-Playlist?'},
+{t:'b',c:'lachen',r:BRO,d:1,q:'Wer von euch geht an einem Polterabend als Erster verloren?'},
+{t:'b',c:'lachen',r:BRO,d:1,q:'Wer von euch fährt am schlechtesten Auto, hält sich aber für den Besten?'},
+{t:'b',c:'lachen',r:BRO,d:1,q:'Wer von euch würde bei einer Schlägerei als Erster davonrennen?'},
+{t:'b',c:'lachen',r:BRO,d:1,q:'Wer von euch hat die schlimmste Frisur seines Lebens noch online?'},
+{t:'b',c:'lachen',r:BRO,d:1,q:'Wer von euch baut ein Ikea-Möbel ohne Anleitung und hat danach Schrauben übrig?'},
+{t:'l',c:'lachen',r:BRO,d:1,a:'Ein Jahr lang kein Fussball schauen',b:'Ein Jahr lang kein Bier'},
+{t:'l',c:'lachen',r:BRO,d:1,a:'Dein Auto wird pink lackiert',b:'Du trägst ein Jahr lang nur Crocs'},
+{t:'l',c:'lachen',r:BRO,d:1,a:'Eine Woche mit {P} campen, ohne Dusche',b:'Eine Woche mit {P} auf einer Rentner-Kreuzfahrt'},
+{t:'w',c:'lachen',r:BRO,d:1,q:'Was ist dein Spezialgebiet am Grill?',o:['Steak','Würste','Gemüse, ehrlich','Ich bin fürs Bier zuständig']},
+{t:'w',c:'lachen',r:BRO,d:1,q:'Wie sieht dein Kühlschrank gerade aus?',o:['Bier und Senf','Meal-Prep-Boxen','Leer','Überraschend gesund']},
+{t:'f',c:'lachen',r:BRO,d:1,q:'Wie wäre {T}s Rappername?',qs:'Wie wäre dein Rappername?'},
+{t:'k',c:'lachen',r:BRO,d:1,q:'Wie gut kann {T} tanzen?',qs:'Wie gut kannst du tanzen?',lo:'Holzklotz',hi:'Profi'},
+{t:'r',c:'lachen',r:BRO,d:1,q:'{T}, erzähl die beste Geschichte von einem Männerabend, die hier noch niemand kennt.'},
+{t:'m',c:'lachen',r:BRO,d:1,q:'Was davon hat {T} schon gemacht?',qs:'Was davon hast du schon gemacht?',o:['Sich beim Bankdrücken überschätzt','Im Tram auf dem Heimweg eingeschlafen','Eine Wette um Geld verloren','Einen Abend ohne jede Erinnerung','Beim Fussball geweint','Den Schlüssel im Ausgang verloren']},
+{t:'s',c:'lachen',r:BRO,d:1,q:'Was rettet {T} bei einem Brand zuerst?',qs:'Was rettest du bei einem Brand zuerst?',o:['Konsole','Autoschlüssel','Handy','Lieblingstrikot'],hi:'zuerst',lo:'zuletzt'},
+{t:'b',c:'kennen',r:BRO,d:1,q:'Wer von euch heiratet als Erster?'},
+{t:'b',c:'kennen',r:BRO,d:2,q:'Wer von euch wird der beste Vater?'},
+{t:'b',c:'kennen',r:BRO,d:2,q:'Wer von euch wäre der beste Trauzeuge?'},
+{t:'b',c:'kennen',r:BRO,d:2,q:'Wer von euch fährt für einen Kumpel um drei Uhr nachts quer durch die Schweiz?'},
+{t:'b',c:'kennen',r:BRO,d:1,q:'Wer von euch wäre der beste Wingman?'},
+{t:'w',c:'kennen',r:BRO,d:1,q:'Was ist dir an einem Kumpel am wichtigsten?',o:['Loyalität','Humor','Ehrlichkeit','Dass er immer dabei ist']},
+{t:'w',c:'kennen',r:BRO,d:1,q:'Wofür gibst du zu viel Geld aus?',o:['Auto','Technik und Gaming','Sport und Supplements','Ausgang']},
+{t:'w',c:'kennen',r:BRO,d:1,q:'Was wäre dein Traumauto, ehrlich?',o:['Sportwagen','Oldtimer','Pick-up','Elektro','Egal, Hauptsache es fährt']},
+{t:'s',c:'kennen',r:BRO,d:2,q:'Was ist {T} am wichtigsten?',qs:'Was ist dir am wichtigsten?',o:['Karriere','Familie','Freiheit','Kumpels'],hi:'am wichtigsten',lo:'am unwichtigsten'},
+{t:'k',c:'kennen',r:BRO,d:1,q:'Wie ehrgeizig ist {T} im Gym?',qs:'Wie ehrgeizig bist du im Gym?',lo:'Sauna-Gast',hi:'Bodybuilder'},
+{t:'k',c:'kennen',r:BRO,d:2,q:'Wie romantisch ist {T} wirklich?',qs:'Wie romantisch bist du wirklich?',lo:'null',hi:'Rosenblätter'},
+{t:'m',c:'kennen',r:BRO,d:1,q:'Was davon hat {T} schon erlebt?',qs:'Was davon hast du schon erlebt?',o:['Einen Marathon gelaufen','Fallschirm gesprungen','Ein Tattoo bereut','Ein Auto zu Schrott gefahren','In einer Band gespielt','Einen Job hingeschmissen']},
+{t:'f',c:'kennen',r:BRO,d:2,q:'Welche Frage würde {T} einer Frau nie zu stellen wagen?',qs:'Welche Frage würdest du einer Frau nie zu stellen wagen?'},
+{t:'b',c:'alltag',r:BRO,d:1,q:'Wer von euch hat am meisten ungetragene Sneaker?'},
+{t:'w',c:'alltag',r:BRO,d:1,q:'Wie viele Stunden zockst du pro Woche?',o:['Gar nicht','1 bis 5','5 bis 15','Kein Kommentar']},
+{t:'l',c:'alltag',r:BRO,d:1,a:'Nie mehr Netflix',b:'Nie mehr Gaming'},
+{t:'l',c:'alltag',r:BRO,d:1,a:'Nie mehr ins Gym',b:'Nie mehr Fast Food'},
+{t:'r',c:'tiefe',r:BRO,d:3,q:'{T}, wann hast du zuletzt vor einem Kumpel geweint, und warum?'},
+{t:'r',c:'tiefe',r:BRO,d:3,q:'{T}, was belastet dich gerade, worüber du mit niemandem redest?'},
+{t:'r',c:'tiefe',r:BRO,d:2,q:'{T}, welcher Mann war für dich ein Vorbild, und warum?'},
+{t:'r',c:'tiefe',r:BRO,d:3,q:'{T}, was würdest du deinem Vater gerne sagen, hast es aber nie getan?'},
+{t:'r',c:'tiefe',r:BRO,d:3,q:'{T}, wofür bist du {O} dankbar, hast es aber nie gesagt, weil Männer so etwas nicht sagen?'},
+{t:'r',c:'tiefe',r:BRO,d:2,q:'{T}, wann hattest du zuletzt richtig Angst?'},
+{t:'w',c:'tiefe',r:BRO,d:2,q:'Wo fühlst du dich als Mann am meisten unter Druck?',o:['Beim Geld','Im Job','Im Bett','In der Familie']},
+{t:'w',c:'tiefe',r:BRO,d:2,q:'Wem vertraust du am meisten?',o:['Meiner Partnerin','Meinem besten Kumpel','Meiner Familie','Niemandem ganz']},
+{t:'k',c:'tiefe',r:BRO,d:2,q:'Wie gut geht es {T} gerade wirklich?',qs:'Wie gut geht es dir gerade wirklich?',lo:'mies',hi:'super'},
+{t:'s',c:'tiefe',r:BRO,d:2,q:'Was macht für {T} einen echten Mann aus?',qs:'Was macht für dich einen echten Mann aus?',o:['Stärke','Ehrlichkeit','Verantwortung','Humor'],hi:'am meisten',lo:'am wenigsten'},
+{t:'b',c:'tiefe',r:BRO,d:3,q:'Wer von euch frisst am meisten in sich hinein?'},
+{t:'l',c:'tiefe',r:BRO,d:2,a:'Du kannst nie mehr weinen',b:'Du weinst bei jedem Film'},
+{t:'l',c:'moral',r:BRO,d:2,a:'Dein bester Kumpel datet deine Ex',b:'Deine Ex datet deinen Bruder'},
+{t:'w',c:'moral',r:BRO,d:2,q:'Dein Kumpel betrügt seine Freundin. Was tust du?',o:['Ich sage es ihr','Ich rede mit ihm','Ich halte mich raus','Kommt drauf an']},
+{t:'b',c:'moral',r:BRO,d:2,q:'Wer von euch lässt einen Kumpel für eine Frau sitzen?'},
+{t:'b',c:'moral',r:BRO,d:2,q:'Wer von euch würde dich bei der Polizei decken?'},
+{t:'b',c:'moral',r:BRO,d:2,q:'Wer von euch kann am besten Geheimnisse vor der Freundin bewahren?'},
+{t:'r',c:'moral',r:BRO,d:2,q:'{T}, hast du schon mal einen Kumpel im Stich gelassen? Erzähl.'},
+{t:'k',c:'moral',r:BRO,d:2,q:'Wie streng hält sich {T} an den Bro-Code?',qs:'Wie streng hältst du dich an den Bro-Code?',lo:'gar nicht',hi:'heilig'},
+{t:'f',c:'moral',r:BRO,d:1,q:'Was ist die wichtigste Regel im Bro-Code?'},
+{t:'b',c:'peinlich',r:BRO,d:1,q:'Wer von euch hatte das peinlichste Date?'},
+{t:'b',c:'peinlich',r:BRO,d:2,q:'Wer von euch hat sich beim Rasieren schon an der falschen Stelle geschnitten?'},
+{t:'m',c:'peinlich',r:BRO,d:2,q:'Was davon ist {T} schon passiert?',qs:'Was davon ist dir schon passiert?',o:['Falscher Name im Bett','Im Gym eine Hantel fallen lassen','Bei den Schwiegereltern laut gerülpst','Hose am Hintern gerissen','Halbnackt ausgesperrt','Im falschen Moment schlappgemacht']},
+{t:'r',c:'peinlich',r:BRO,d:2,q:'{T}, was ist das Peinlichste, das deine Eltern über dich herausgefunden haben?'},
+{t:'w',c:'peinlich',r:BRO,d:1,q:'Dein peinlichster Moment im Gym?',o:['Gestolpert','Zu viel Gewicht','Laut gestöhnt','Beim Spiegel-Selfie erwischt']},
+{t:'w',c:'peinlich',r:BRO,d:2,q:'Was googelst du heimlich?',o:['Ob meine Grösse normal ist','Wie man besser flirtet','Haarausfall','Wie man Gefühle zeigt']},
+{t:'b',c:'flirt',r:BRO,d:1,q:'Wer von euch hat das beste Game bei Frauen?'},
+{t:'b',c:'flirt',r:BRO,d:1,q:'Wer von euch hat die meisten Körbe kassiert?'},
+{t:'b',c:'flirt',r:BRO,d:2,q:'Wer von euch verliert für eine Frau komplett den Verstand?'},
+{t:'b',c:'flirt',r:BRO,d:2,q:'Wer von euch nimmt am ehesten die Falsche mit nach Hause?'},
+{t:'w',c:'flirt',r:BRO,d:1,q:'Was zieht dich bei einer Frau zuerst an?',o:['Augen','Lächeln','Figur','Ausstrahlung','Stimme']},
+{t:'w',c:'flirt',r:BRO,d:2,q:'Wie sprichst du eine Frau am liebsten an?',o:['Mit Humor','Direkt','Über Blickkontakt','Über Freunde','Gar nicht, sie soll kommen']},
+{t:'l',c:'flirt',r:BRO,d:1,a:'Sie schreibt dir zuerst, aber mit 20 Emojis',b:'Sie lässt dich drei Tage warten'},
+{t:'l',c:'flirt',r:BRO,d:2,a:'Für immer mit deiner ersten Freundin zusammen',b:'Für immer Single, aber frei'},
+{t:'f',c:'flirt',r:BRO,d:2,q:'Der beste Anmachspruch, mit dem {T} je Erfolg hatte?',qs:'Dein bester Anmachspruch, der funktioniert hat?'},
+{t:'k',c:'flirt',r:BRO,d:2,q:'Wie gut ist {T} im Schreiben mit Frauen?',qs:'Wie gut bist du im Schreiben mit Frauen?',lo:'trocken Brot',hi:'Poet'},
+{t:'r',c:'flirt',r:BRO,d:3,q:'{T}, erzähl von der Frau, die du nie vergessen hast.'},
+{t:'r',c:'flirt',r:BRO,d:2,q:'{T}, was ist das Mutigste, das du je für eine Frau getan hast?'},
+{t:'s',c:'flirt',r:BRO,d:2,q:'Was ist {T} bei einer Frau am wichtigsten?',qs:'Was ist dir bei einer Frau am wichtigsten?',o:['Aussehen','Humor','Intelligenz','Loyalität'],hi:'am wichtigsten',lo:'am unwichtigsten'},
+{t:'b',c:'dunkel',r:BRO,d:2,q:'Wer von euch hat die meisten Frauen geghostet?'},
+{t:'b',c:'dunkel',r:BRO,d:3,q:'Wer von euch hatte schon was mit der Ex eines Kumpels?'},
+{t:'m',c:'dunkel',r:BRO,d:3,q:'Was davon hat {T} schon gemacht?',qs:'Was davon hast du schon gemacht?',o:['Zwei Frauen gleichzeitig gedatet','Fremdgegangen','Der Ex nachts geschrieben','Über die Anzahl Frauen gelogen','Nach einer Nacht nie mehr gemeldet','Das Handy der Freundin durchsucht']},
+{t:'r',c:'dunkel',r:BRO,d:3,q:'{T}, was hast du einer Ex angetan, worauf du nicht stolz bist?'},
+{t:'w',c:'dunkel',r:BRO,d:2,q:'Wie viele Frauen hast du schon geküsst?',o:['1 bis 5','6 bis 15','16 bis 30','Mehr als 30']},
+{t:'w',c:'koerper',r:BRO,d:2,q:'Was macht dich an einer Frau körperlich am meisten an?',o:['Hintern','Brüste','Beine','Lippen','Rücken']},
+{t:'w',c:'koerper',r:BRO,d:3,q:'Was magst du im Bett am liebsten?',o:['Oral bekommen','Oral geben','Führen','Geführt werden','Langes Vorspiel']},
+{t:'w',c:'koerper',r:BRO,d:3,q:'Wie lange hältst du im Schnitt durch, ehrlich?',o:['Unter 5 Minuten','5 bis 15','15 bis 30','Länger','Kommt drauf an']},
+{t:'w',c:'koerper',r:BRO,d:3,q:'Wie zufrieden bist du mit deinem Penis, ehrlich?',o:['Total','Passt schon','Könnte grösser sein','Kein Kommentar']},
+{t:'w',c:'koerper',r:BRO,d:3,q:'Wie trägst du es untenrum?',o:['Komplett rasiert','Getrimmt','Natur','Nur vor Dates gepflegt']},
+{t:'k',c:'koerper',r:BRO,d:3,q:'Wie gross ist {T}s Ego im Bett?',qs:'Wie gross ist dein Ego im Bett?',lo:'bescheiden',hi:'Pornostar'},
+{t:'k',c:'koerper',r:BRO,d:2,q:'Wie oft denkt {T} pro Tag an Sex?',qs:'Wie oft denkst du pro Tag an Sex?',lo:'nie',hi:'ständig'},
+{t:'b',c:'koerper',r:BRO,d:3,q:'Wer von euch prahlt am meisten mit Sex und hat am wenigsten?'},
+{t:'b',c:'koerper',r:BRO,d:3,q:'Wer von euch schaut am meisten Pornos?'},
+{t:'b',c:'koerper',r:BRO,d:3,q:'Wer von euch hat den Grössten? Bauchgefühl.'},
+{t:'b',c:'koerper',r:BRO,d:3,q:'Wer von euch hatte den wildesten One-Night-Stand?'},
+{t:'l',c:'koerper',r:BRO,d:3,a:'Nur noch Sex am Morgen',b:'Nur noch Sex mitten in der Nacht'},
+{t:'l',c:'koerper',r:BRO,d:3,a:'Sie sagt dir ehrlich, wie du im Bett bist',b:'Du sagst ihr ehrlich, wie sie im Bett ist'},
+{t:'m',c:'koerper',r:BRO,d:3,q:'Was hat {T} im Bett schon ausprobiert?',qs:'Was hast du im Bett schon ausprobiert?',o:['Handschellen','Rollenspiel','Spielzeug','Im Auto','Auf dem Balkon','Vor dem Spiegel']},
+{t:'m',c:'koerper',r:BRO,d:3,q:'Was würde {T} gerne mal ausprobieren?',qs:'Was würdest du gerne mal ausprobieren?',o:['Dreier','Swingerclub','Tantra-Massage','An einem öffentlichen Ort','Eine Frau, die komplett führt','Im Flugzeug']},
+{t:'r',c:'koerper',r:BRO,d:3,q:'{T}, was war dein bester One-Night-Stand?'},
+{t:'r',c:'koerper',r:BRO,d:3,q:'{T}, was wünschst du dir im Bett von einer Frau, traust dich aber nicht zu sagen?'},
+{t:'r',c:'koerper',r:BRO,d:3,q:'{T}, was war dein grösster Fail im Bett?'},
+{t:'f',c:'koerper',r:BRO,d:2,q:'Die perfekte Frau für {T} in drei Wörtern?',qs:'Deine perfekte Frau in drei Wörtern?'},
+{t:'s',c:'koerper',r:BRO,d:3,q:'Was ist {T} beim Sex am wichtigsten?',qs:'Was ist dir beim Sex am wichtigsten?',o:['Dass sie Spass hat','Abwechslung','Dass es lange geht','Dass sie die Initiative ergreift'],hi:'am wichtigsten',lo:'am unwichtigsten'},
+{t:'w',c:'versaut',r:BRO,d:3,q:'Welche Art Pornos schaust du am ehesten?',o:['Amateur','Paare','Frauen unter sich','Etwas, das ich hier nicht sage','Gar keine']},
+{t:'k',c:'versaut',r:BRO,d:3,q:'Wie versaut ist {T} wirklich?',qs:'Wie versaut bist du wirklich?',lo:'Chorknabe',hi:'Regisseur'},
+{t:'r',c:'versaut',r:BRO,d:3,q:'{T}, welche Fantasie hast du noch keiner Frau erzählt?'},
+
+/* ===================== LADYS-NIGHT ===================== */
+{t:'b',c:'lachen',r:LADY,d:1,q:'Wer von euch hat die meisten Kleider mit Preisschild im Schrank?'},
+{t:'b',c:'lachen',r:LADY,d:1,q:'Wer von euch braucht am längsten im Bad?'},
+{t:'b',c:'lachen',r:LADY,d:1,q:'Wer von euch stalkt neue Dates am gründlichsten auf Instagram?'},
+{t:'b',c:'lachen',r:LADY,d:1,q:'Wer von euch ist im Ausgang die Mama der Gruppe?'},
+{t:'b',c:'lachen',r:LADY,d:1,q:'Wer von euch plant nach dem ersten Date schon die Hochzeit?'},
+{t:'b',c:'lachen',r:LADY,d:1,q:'Wer von euch macht pro Abend die meisten Selfies?'},
+{t:'b',c:'lachen',r:LADY,d:1,q:'Wer von euch wäre die beste Wingwoman?'},
+{t:'l',c:'lachen',r:LADY,d:1,a:'Nie mehr Make-up',b:'Nie mehr Absätze'},
+{t:'l',c:'lachen',r:LADY,d:1,a:'Dein Ex sieht dich mit den schlimmsten Haaren deines Lebens',b:'Dein Crush scrollt durch deine ganze Galerie'},
+{t:'l',c:'lachen',r:LADY,d:1,a:'Ein Jahr lang Outfits von deiner Mutter',b:'Ein Jahr lang Outfits von deinem Ex'},
+{t:'w',c:'lachen',r:LADY,d:1,q:'Dein Notfallprogramm nach einer Trennung?',o:['Eis und Netflix','Party','Neue Haare','Sport bis zum Umfallen']},
+{t:'w',c:'lachen',r:LADY,d:1,q:'Dein Traumurlaub mit den Mädels?',o:['Strand und Cocktails','Städtetrip und Shopping','Wellness','Party-Insel']},
+{t:'f',c:'lachen',r:LADY,d:1,q:'Wie hiesse das Buch über {T}s Liebesleben?',qs:'Wie hiesse das Buch über dein Liebesleben?'},
+{t:'k',c:'lachen',r:LADY,d:1,q:'Wie viele Handtaschen besitzt {T}?',qs:'Wie viele Handtaschen besitzt du?',lo:'eine',hi:'über 30'},
+{t:'m',c:'lachen',r:LADY,d:1,q:'Was davon hat {T} schon gemacht?',qs:'Was davon hast du schon gemacht?',o:['Ein Kleid getragen und zurückgebracht','Auf Absätzen hingefallen','Beim Date einen Rettungsanruf bestellt','Den Pony selbst geschnitten','Mit einer Freundin im selben Outfit erschienen','Auf einem Tisch getanzt']},
+{t:'s',c:'lachen',r:LADY,d:1,q:'Was rettet {T} bei einem Brand zuerst?',qs:'Was rettest du bei einem Brand zuerst?',o:['Make-up','Handy','Lieblingsschuhe','Fotos'],hi:'zuerst',lo:'zuletzt'},
+{t:'r',c:'lachen',r:LADY,d:1,q:'{T}, erzähl das schlimmste Date deines Lebens, mit allen Details.'},
+{t:'b',c:'kennen',r:LADY,d:1,q:'Wer von euch heiratet als Erste?'},
+{t:'b',c:'kennen',r:LADY,d:2,q:'Wer von euch wird die coolste Mutter?'},
+{t:'b',c:'kennen',r:LADY,d:2,q:'Wer von euch wäre die beste Trauzeugin?'},
+{t:'b',c:'kennen',r:LADY,d:2,q:'Wer von euch kennt die meisten Geheimnisse der Gruppe?'},
+{t:'w',c:'kennen',r:LADY,d:1,q:'Was ist dir an einer Freundin am wichtigsten?',o:['Loyalität','Ehrlichkeit','Humor','Dass sie zuhört']},
+{t:'w',c:'kennen',r:LADY,d:2,q:'Welcher Typ Mann zieht dich immer wieder an, obwohl er dir nicht guttut?',o:['Der Bad Boy','Der Unerreichbare','Der Charmeur','Der Verletzte, den ich retten will']},
+{t:'s',c:'kennen',r:LADY,d:2,q:'Was ist {T} am wichtigsten?',qs:'Was ist dir am wichtigsten?',o:['Karriere','Familie','Freiheit','Freundinnen'],hi:'am wichtigsten',lo:'am unwichtigsten'},
+{t:'k',c:'kennen',r:LADY,d:1,q:'Wie hoch sind {T}s Ansprüche an Männer?',qs:'Wie hoch sind deine Ansprüche an Männer?',lo:'bescheiden',hi:'Prinzessin'},
+{t:'k',c:'kennen',r:LADY,d:2,q:'Wie romantisch ist {T} wirklich?',qs:'Wie romantisch bist du wirklich?',lo:'nüchtern',hi:'Disney'},
+{t:'f',c:'kennen',r:LADY,d:1,q:'Was war {T}s grösster Dating-Fail?',qs:'Was war dein grösster Dating-Fail?'},
+{t:'f',c:'kennen',r:LADY,d:2,q:'Welche Frage würde {T} einem Mann nie zu stellen wagen?',qs:'Welche Frage würdest du einem Mann nie zu stellen wagen?'},
+{t:'m',c:'kennen',r:LADY,d:1,q:'Was davon hat {T} schon erlebt?',qs:'Was davon hast du schon erlebt?',o:['Allein gereist','Einen Job gekündigt','Ein Tattoo bereut','Einen Antrag abgelehnt','Die Haare komplett abgeschnitten','Einen Mann zuerst angesprochen']},
+{t:'b',c:'alltag',r:LADY,d:1,q:'Wer von euch hat das chaotischste Badezimmer?'},
+{t:'w',c:'alltag',r:LADY,d:1,q:'Wie lange brauchst du, um dich für den Ausgang fertig zu machen?',o:['Unter 30 Minuten','30 bis 60','Über eine Stunde','Kommt auf den Mann an']},
+{t:'w',c:'alltag',r:LADY,d:1,q:'Wofür gibst du am meisten Geld aus?',o:['Kleider','Beauty','Reisen','Essen gehen']},
+{t:'l',c:'alltag',r:LADY,d:1,a:'Ein Jahr lang kein Shopping',b:'Ein Jahr lang kein Social Media'},
+{t:'r',c:'tiefe',r:LADY,d:3,q:'{T}, wann hast du dich zuletzt in deinem Körper richtig wohl gefühlt?'},
+{t:'r',c:'tiefe',r:LADY,d:2,q:'{T}, was würdest du deinem jüngeren Ich über Männer sagen?'},
+{t:'r',c:'tiefe',r:LADY,d:3,q:'{T}, welche Freundschaft hat dich am meisten verletzt?'},
+{t:'r',c:'tiefe',r:LADY,d:3,q:'{T}, worin bist du deiner Mutter ähnlicher, als dir lieb ist?'},
+{t:'r',c:'tiefe',r:LADY,d:3,q:'{T}, wofür bist du {O} dankbar, hast es aber nie richtig gesagt?'},
+{t:'r',c:'tiefe',r:LADY,d:2,q:'{T}, wann warst du zuletzt richtig wütend auf eine von uns, und warum?'},
+{t:'w',c:'tiefe',r:LADY,d:2,q:'Was setzt dich als Frau am meisten unter Druck?',o:['Aussehen','Die Kinderfrage','Karriere','Erwartungen der Familie']},
+{t:'w',c:'tiefe',r:LADY,d:2,q:'Wem vertraust du am meisten?',o:['Meinem Partner','Meiner besten Freundin','Meiner Familie','Niemandem ganz']},
+{t:'k',c:'tiefe',r:LADY,d:2,q:'Wie sehr vergleicht sich {T} mit anderen Frauen?',qs:'Wie sehr vergleichst du dich mit anderen Frauen?',lo:'nie',hi:'ständig'},
+{t:'s',c:'tiefe',r:LADY,d:2,q:'Was gibt {T} am meisten Selbstbewusstsein?',qs:'Was gibt dir am meisten Selbstbewusstsein?',o:['Aussehen','Erfolg','Freundinnen','Ein Mann, der mich will'],hi:'am meisten',lo:'am wenigsten'},
+{t:'b',c:'tiefe',r:LADY,d:3,q:'Wer von euch ist stärker, als sie sich selbst zutraut?'},
+{t:'l',c:'tiefe',r:LADY,d:2,a:'Du weisst immer, was Männer denken',b:'Männer wissen immer, was du denkst'},
+{t:'l',c:'moral',r:LADY,d:2,a:'Deine beste Freundin datet deinen Ex',b:'Dein Ex datet deine Schwester'},
+{t:'w',c:'moral',r:LADY,d:2,q:'Der Freund deiner besten Freundin flirtet mit dir. Du …',o:['sagst es ihr sofort','stellst ihn zur Rede','ignorierst es','geniesst es heimlich']},
+{t:'b',c:'moral',r:LADY,d:2,q:'Wer von euch würde einer Freundin den Mann ausspannen?'},
+{t:'b',c:'moral',r:LADY,d:2,q:'Wer von euch würde für eine Freundin lügen, egal was?'},
+{t:'r',c:'moral',r:LADY,d:2,q:'{T}, hast du schon mal eine Freundin hintergangen? Erzähl.'},
+{t:'k',c:'moral',r:LADY,d:2,q:'Wie streng hält sich {T} an den Girl-Code?',qs:'Wie streng hältst du dich an den Girl-Code?',lo:'gar nicht',hi:'heilig'},
+{t:'f',c:'moral',r:LADY,d:1,q:'Was ist die wichtigste Regel im Girl-Code?'},
+{t:'m',c:'peinlich',r:LADY,d:2,q:'Was davon ist {T} schon passiert?',qs:'Was davon ist dir schon passiert?',o:['Tampon fällt vor einem Mann aus der Tasche','Den Ex aus Versehen geliked','Spinat zwischen den Zähnen beim Date','Rock in der Strumpfhose eingeklemmt','Beim lauten Singen erwischt','Künstliche Wimper beim Küssen verloren']},
+{t:'r',c:'peinlich',r:LADY,d:2,q:'{T}, was war dein peinlichster Moment vor einem Mann, den du gut fandest?'},
+{t:'w',c:'peinlich',r:LADY,d:1,q:'Was googelst du heimlich?',o:['Ob er mich mag','Horoskop-Kompatibilität','Symptome','Den Namen seiner Ex']},
+{t:'w',c:'peinlich',r:LADY,d:1,q:'Er schreibt nicht zurück. Was machst du?',o:['Gar nichts','Seinen Online-Status checken','Den Chat von Freundinnen analysieren lassen','Nochmals schreiben']},
+{t:'b',c:'peinlich',r:LADY,d:1,q:'Wer von euch hat die längste Sprachnachricht an einen Mann geschickt?'},
+{t:'b',c:'flirt',r:LADY,d:1,q:'Wer von euch hat das beste Game bei Männern?'},
+{t:'b',c:'flirt',r:LADY,d:2,q:'Wer von euch verliebt sich am schnellsten in den Falschen?'},
+{t:'w',c:'flirt',r:LADY,d:1,q:'Was fällt dir an einem Mann zuerst auf?',o:['Augen','Hände','Lächeln','Grösse','Wie er riecht']},
+{t:'w',c:'flirt',r:LADY,d:1,q:'Wer sollte den ersten Schritt machen?',o:['Immer er','Immer ich','Wer sich traut','Kommt drauf an']},
+{t:'l',c:'flirt',r:LADY,d:1,a:'Er schreibt sofort zurück, aber nur «ok»',b:'Er schreibt nach zwei Tagen einen Roman'},
+{t:'l',c:'flirt',r:LADY,d:2,a:'Für immer mit deiner ersten Liebe zusammen',b:'Für immer Single, aber frei'},
+{t:'f',c:'flirt',r:LADY,d:1,q:'Der beste Anmachspruch, den {T} je gehört hat?',qs:'Der beste Anmachspruch, den du je gehört hast?'},
+{t:'k',c:'flirt',r:LADY,d:2,q:'Wie schnell weiss {T}, ob sie einen Mann will?',qs:'Wie schnell weisst du, ob du einen Mann willst?',lo:'nach Monaten',hi:'nach Sekunden'},
+{t:'r',c:'flirt',r:LADY,d:3,q:'{T}, erzähl von dem Mann, den du nie vergessen hast.'},
+{t:'r',c:'flirt',r:LADY,d:2,q:'{T}, was ist das Mutigste, das du je für einen Mann getan hast?'},
+{t:'s',c:'flirt',r:LADY,d:2,q:'Was ist {T} bei einem Mann am wichtigsten?',qs:'Was ist dir bei einem Mann am wichtigsten?',o:['Aussehen','Humor','Intelligenz','Loyalität'],hi:'am wichtigsten',lo:'am unwichtigsten'},
+{t:'b',c:'dunkel',r:LADY,d:2,q:'Wer von euch hat die meisten Männer geghostet?'},
+{t:'b',c:'dunkel',r:LADY,d:3,q:'Wer von euch hatte schon was mit dem Ex einer Freundin?'},
+{t:'b',c:'dunkel',r:LADY,d:3,q:'Wer von euch würde auf einen vergebenen Mann reinfallen?'},
+{t:'m',c:'dunkel',r:LADY,d:3,q:'Was davon hat {T} schon gemacht?',qs:'Was davon hast du schon gemacht?',o:['Zwei Männer gleichzeitig gedatet','Fremdgegangen','Dem Ex nachts geschrieben','Über die Anzahl Männer gelogen','Ein Handy durchsucht','Absichtlich eifersüchtig gemacht']},
+{t:'r',c:'dunkel',r:LADY,d:3,q:'{T}, was hast du einem Ex angetan, worauf du nicht stolz bist?'},
+{t:'w',c:'dunkel',r:LADY,d:2,q:'Wie viele Männer hast du schon geküsst?',o:['1 bis 5','6 bis 15','16 bis 30','Mehr als 30']},
+{t:'w',c:'koerper',r:LADY,d:2,q:'Was macht dich an einem Mann körperlich am meisten an?',o:['Hände','Arme','Hintern','Bauch','Lippen']},
+{t:'w',c:'koerper',r:LADY,d:3,q:'Was magst du im Bett am liebsten?',o:['Oral bekommen','Oral geben','Geführt werden','Führen','Langes Vorspiel']},
+{t:'w',c:'koerper',r:LADY,d:3,q:'Wie oft kommst du beim Sex, ehrlich?',o:['Fast immer','Oft','Manchmal','Selten','Kein Kommentar']},
+{t:'w',c:'koerper',r:LADY,d:3,q:'Wie wichtig ist dir die Penisgrösse, ehrlich?',o:['Gar nicht','Ein bisschen','Ziemlich','Sehr']},
+{t:'w',c:'koerper',r:LADY,d:3,q:'Wie trägst du es untenrum am liebsten?',o:['Komplett rasiert','Getrimmt','Natur','Je nach Laune']},
+{t:'k',c:'koerper',r:LADY,d:3,q:'Wie oft täuscht {T} einen Orgasmus vor?',qs:'Wie oft täuschst du einen Orgasmus vor?',lo:'nie',hi:'immer'},
+{t:'k',c:'koerper',r:LADY,d:2,q:'Wie oft denkt {T} an Sex?',qs:'Wie oft denkst du an Sex?',lo:'nie',hi:'ständig'},
+{t:'b',c:'koerper',r:LADY,d:3,q:'Wer von euch hat schon mal einen Orgasmus vorgetäuscht?'},
+{t:'b',c:'koerper',r:LADY,d:3,q:'Wer von euch hat das grösste Spielzeug zu Hause?'},
+{t:'b',c:'koerper',r:LADY,d:3,q:'Wer von euch hatte den wildesten One-Night-Stand?'},
+{t:'l',c:'koerper',r:LADY,d:3,a:'Ein Mann, der im Bett nur redet',b:'Ein Mann, der im Bett gar nichts sagt'},
+{t:'l',c:'koerper',r:LADY,d:3,a:'Er sagt dir ehrlich, wie du im Bett bist',b:'Du sagst ihm ehrlich, wie er im Bett ist'},
+{t:'l',c:'koerper',r:LADY,d:3,a:'Für immer nur noch Kuschelsex',b:'Für immer nur noch wilder Sex'},
+{t:'m',c:'koerper',r:LADY,d:3,q:'Was hat {T} im Bett schon ausprobiert?',qs:'Was hast du im Bett schon ausprobiert?',o:['Handschellen','Rollenspiel','Spielzeug','Im Auto','Dirty Talk','Vor dem Spiegel']},
+{t:'m',c:'koerper',r:LADY,d:3,q:'Was würde {T} gerne mal ausprobieren?',qs:'Was würdest du gerne mal ausprobieren?',o:['Dreier','Mit einer Frau','Tantra-Massage','An einem öffentlichen Ort','Ein Mann, der komplett führt','Ein ganzes Wochenende im Bett']},
+{t:'r',c:'koerper',r:LADY,d:3,q:'{T}, was war dein bester One-Night-Stand?'},
+{t:'r',c:'koerper',r:LADY,d:3,q:'{T}, was wünschst du dir im Bett von einem Mann, traust dich aber nicht zu sagen?'},
+{t:'r',c:'koerper',r:LADY,d:3,q:'{T}, was war der schlechteste Sex deines Lebens?'},
+{t:'f',c:'koerper',r:LADY,d:2,q:'Der perfekte Mann für {T} in drei Wörtern?',qs:'Dein perfekter Mann in drei Wörtern?'},
+{t:'s',c:'koerper',r:LADY,d:3,q:'Was ist {T} beim Sex am wichtigsten?',qs:'Was ist dir beim Sex am wichtigsten?',o:['Dass er sich Zeit nimmt','Abwechslung','Dass er führt','Nähe danach'],hi:'am wichtigsten',lo:'am unwichtigsten'},
+{t:'w',c:'versaut',r:LADY,d:3,q:'Schaust du Pornos?',o:['Nie','Selten','Regelmässig','Lieber lesen als schauen']},
+{t:'k',c:'versaut',r:LADY,d:3,q:'Wie versaut ist {T} wirklich?',qs:'Wie versaut bist du wirklich?',lo:'Klosterschülerin',hi:'Fifty Shades'},
+{t:'r',c:'versaut',r:LADY,d:3,q:'{T}, welche Fantasie hast du noch keinem Mann erzählt?'},
 {t:'r',c:'versaut',r:NOFAM,q:'{T}, welche Fantasie hast du noch nie laut ausgesprochen?'}
 ];
 const DEPTH={lachen:1,alltag:1,kennen:1,moral:2,wir:2,flirt:2,dunkel:2,tiefe:3,heiss:3,versaut:3,koerper:3,peinlich:2};
@@ -669,6 +875,7 @@ function nextQuestion(){
   const alts=others(target); const alt=alts[Math.floor(Math.random()*alts.length)].cid;
   const cnt=S.players.filter(p=>(S.picks[p.cid]||[]).includes(q.c)).length;
   S.cur={id:q.id,n:qn,ans:{},v2:{},revealed:false,wanted:cnt,target,alt};
+  if(duo()&&(q.t==='l'||q.t==='w')&&Math.random()<.45)S.cur.spot=true;
   if(SPICY.includes(q.c)){if(!S.spicyShown){S.cur.announce=true;S.spicyShown=true}if(S.spicyStreak<2)S.spicyStreak++}
 }
 
@@ -700,11 +907,11 @@ function apply(cid,a){
       if(S.players.every(p=>c.ans[p.cid]!==undefined)){
         c.revealed=true;
         const q=Q[c.id]; const g={}; const add=(id,n)=>{g[id]=(g[id]||0)+n};
-        if(duo()&&(q.t==='l'||q.t==='w')){
+        if(duo()&&(q.t==='l'||q.t==='w')&&!c.spot){
           S.players.forEach(p=>{const o=partner(p.cid);
             S.tries[p.cid]=(S.tries[p.cid]||0)+1;
             if(c.ans[p.cid].guess===c.ans[o.cid].self){S.hits[p.cid]=(S.hits[p.cid]||0)+1;add(p.cid,2)}});
-        } else if(q.t==='w'){
+        } else if(q.t==='w'||(q.t==='l'&&c.spot)){
           const sol=c.ans[c.target].self;
           others(c.target).forEach(p=>{S.tries[p.cid]=(S.tries[p.cid]||0)+1;if(c.ans[p.cid].guess===sol){S.hits[p.cid]=(S.hits[p.cid]||0)+1;add(p.cid,2)}});
         } else if(q.t==='l'){
@@ -757,6 +964,7 @@ function apply(cid,a){
         else nextQuestion();
       } break;
     case 'round': if(isHost&&S.phase==='break'){S.round++;S.phase='play';nextQuestion()} break;
+    case 'react': if(S.cur&&S.cur.revealed&&REACT.includes(a.e)){(S.cur.react=S.cur.react||{})[cid]=a.e} break;
     case 'end': if(isHost&&(S.phase==='play'||S.phase==='break')){S.phase='end';S.cur=null} break;
     case 'more': if(isHost&&S.phase==='end'){S.rounds=S.round+1;S.round++;S.done=Math.ceil(S.done/ROUND)*ROUND;S.phase='play';nextQuestion()} break;
   }
@@ -1132,7 +1340,7 @@ function viewPlay(){
     ${spicyOn&&toSpicy>0&&toSpicy<=4?`<div class="small" style="margin-top:6px;color:var(--hot2)">🔥 18+ in ${toSpicy} ${toSpicy===1?'Frage':'Fragen'}</div>`:''}</div>`;
   if(S.jokerBy&&S.jokerBy.n<c.n)h+=`<div class="announce">🃏 ${esc(S.jokerBy.name)} hat einen Joker gezogen. Neue Frage!</div>`;
   if(c.announce)h+=`<div class="announce">🔥 Ab jetzt wird's spicy. ${duo()?(c.wanted>1?'Ihr wolltet das beide.':'Einer von euch wollte das …'):c.wanted+' von '+n+' wollten das. Wer wohl?'}</div>`;
-  const spot=(!duo()&&(q.t==='l'||q.t==='w'))||['s','k','m'].includes(q.t)||(q.t==='f'&&q.qs);
+  const spot=c.spot||(!duo()&&(q.t==='l'||q.t==='w'))||['s','k','m'].includes(q.t)||(q.t==='f'&&q.qs);
   h+=`<div class="card qcard"><div class="qtype">${memoMode(c)?'Sprachmemo':TYPE_LABEL[q.t]} · ${esc(rub.name)}</div>`;
   if(spot)h+=`<div class="small" style="margin-top:6px">Im Rampenlicht: <span class="target">${esc(pname(c.target))}</span></div>`;
   h+=q.t==='l'?`<div class="qtext">Lieber …</div>`:`<div class="qtext">${fill(q.qs&&myCid===c.target?q.qs:q.q,myCid)}</div>`;
@@ -1146,30 +1354,30 @@ function viewPlay(){
     const opts=q.t==='l'?[q.a,q.b]:q.o;
     const mkOpt=(t,i,key,viewer)=>(q.t==='l'&&i===1?'<div class="or">oder</div>':'')+`<button class="opt ${q.t==='l'?'ab':''} ${ui[key]===i?'sel':''}" onclick="ui.${key}=${i};render()">${fill(t,viewer)}</button>`;
     if(!c.revealed&&mine===undefined){
-      if(duo()){
+      if(duo()&&!c.spot){
         const o=partner(myCid);
         h+=`<div class="label">Du – was nimmst du?</div>`+opts.map((t,i)=>mkOpt(t,i,'self',myCid)).join('');
         h+=`<div class="label">Und was nimmt ${esc(o.name)}? Tipp!</div>`+(q.t==='l'
           ?`<div style="display:flex;gap:10px">${['Die erste','Die zweite'].map((t,i)=>`<button class="opt ${ui.guess===i?'sel':''}" style="text-align:center" onclick="ui.guess=${i};render()">${t}</button>`).join('')}</div>`
           :opts.map((t,i)=>mkOpt(t,i,'guess',o.cid)).join(''));
         h+=`<button class="btn" ${ui.self!=null&&ui.guess!=null?'':'disabled'} onclick="act({k:'answer',v:{self:ui.self,guess:ui.guess}})">Geheim abschicken</button>`;
-      } else if(q.t==='w'&&myCid!==c.target){
-        h+=`<div class="label">Was antwortet ${esc(pname(c.target))}? Tipp!</div>`+opts.map((t,i)=>mkOpt(t,i,'guess',c.target)).join('');
+      } else if((q.t==='w'||c.spot)&&myCid!==c.target){
+        h+=`<div class="label">${c.spot&&q.t==='l'?'Was nimmt '+esc(pname(c.target))+'? So lautet die Frage für '+esc(pname(c.target))+':':'Was antwortet '+esc(pname(c.target))+'? Tipp!'}</div>`+opts.map((t,i)=>mkOpt(t,i,'guess',c.target)).join('');
         h+=`<button class="btn" ${ui.guess!=null?'':'disabled'} onclick="act({k:'answer',v:{guess:ui.guess}})">Tipp abgeben</button>`;
       } else {
-        h+=`<div class="label">${q.t==='w'?'Du bist im Rampenlicht. Was stimmt für dich?':'Was nimmst du?'}</div>`+opts.map((t,i)=>mkOpt(t,i,'self',myCid)).join('');
+        h+=`<div class="label">${q.t==='w'||c.spot?'Du bist im Rampenlicht. '+(q.t==='w'?'Was stimmt für dich?':'Was nimmst du?')+(duo()?' '+esc(partner(myCid).name)+' muss raten.':''):'Was nimmst du?'}</div>`+opts.map((t,i)=>mkOpt(t,i,'self',myCid)).join('');
         h+=`<button class="btn" ${ui.self!=null?'':'disabled'} onclick="act({k:'answer',v:{self:ui.self}})">Geheim abschicken</button>`;
       }
     } else if(!c.revealed){
       h+=waitMsg();
-    } else if(duo()){
+    } else if(duo()&&!c.spot){
       h+=`<div class="card">`+S.players.map(p=>{const po=partner(p.cid),a=c.ans[p.cid],b=c.ans[po.cid];
         return `<div class="reveal-line"><span><b>${esc(p.name)}</b> nimmt:<br>${fill(opts[a.self],p.cid)}</span></div>
           <div class="reveal-line small"><span>${esc(po.name)} hat getippt: ${fill(opts[b.guess],p.cid)}</span><span class="${b.guess===a.self?'hit':'miss'}">${b.guess===a.self?'✓ richtig':'✗ daneben'}</span></div>`}).join('')+`</div>`;
       const ok=p=>c.ans[partner(p.cid).cid].guess===c.ans[p.cid].self;
       h+=`<div class="verdict">${S.players.every(ok)?'Ihr kennt euch. 🔥':!S.players.some(ok)?'Komplett daneben. Erklärt euch!':'Halb gekannt. Wer muss sich erklären?'}</div>`;
       h+=nextBtn(c);
-    } else if(q.t==='w'){
+    } else if(q.t==='w'||c.spot){
       const sol=c.ans[c.target].self, rest=others(c.target);
       const right=rest.filter(p=>c.ans[p.cid].guess===sol);
       h+=`<div class="card"><div class="small mute">${esc(pname(c.target))} hat geantwortet:</div><div class="qtext" style="font-size:22px">${fill(opts[sol],c.target)}</div></div>`;
@@ -1330,9 +1538,12 @@ function viewTarget(c,q,waitMsg){
 function sortTap(i){const k=ui.order.indexOf(i);if(k>=0)ui.order.splice(k);else ui.order.push(i);render()}
 function markTap(i){const k=ui.marks.indexOf(i);k>=0?ui.marks.splice(k,1):ui.marks.push(i);render()}
 
+const REACT=['😂','😳','🔥','🙄','❤️','🤯'];
 function nextBtn(c){
-  const g=(c.gain||{})[myCid]||0, last=S.done%ROUND===ROUND-1;
-  return (g?`<div class="gain">+${g} ${g>1?'Punkte':'Punkt'} für dich</div>`:'')+`<button class="btn" onclick="act({k:'next',n:${c.n}})">${last?'Runde abschliessen':'Nächste Frage'}</button>`}
+  const g=(c.gain||{})[myCid]||0, last=S.done%ROUND===ROUND-1, re=c.react||{};
+  const theirs=S.players.filter(p=>p.cid!==myCid&&re[p.cid]).map(p=>esc(p.name)+' '+re[p.cid]).join(' · ');
+  const reactRow=`<div style="display:flex;justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap">${REACT.map(e=>`<button class="chip ${re[myCid]===e?'on':''}" style="font-size:20px;padding:6px 12px" onclick="act({k:'react',e:'${e}'})">${e}</button>`).join('')}</div>${theirs?`<div class="small mute" style="text-align:center;margin-top:6px">${theirs}</div>`:''}`;
+  return reactRow+(g?`<div class="gain">+${g} ${g>1?'Punkte':'Punkt'} für dich</div>`:'')+`<button class="btn" onclick="act({k:'next',n:${c.n}})">${last?'Runde abschliessen':'Nächste Frage'}</button>`}
 function board(){
   const sorted=S.players.slice().sort((a,b)=>(S.pts[b.cid]||0)-(S.pts[a.cid]||0));
   const md=['🥇','🥈','🥉'];
