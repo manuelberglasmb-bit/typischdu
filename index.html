@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="fragen.js?v=12"></script>
+<script src="fragen.js?v=13"></script>
 <style>
 :root{
   --bg:#1b1024; --bg2:#26172f; --card:#2f1d3a; --line:#4a3155;
@@ -357,7 +357,7 @@ function apply(cid,a){
         break;
       }
       if(Q[c.id].t==='f'){
-        c.ans[cid]=String(a.v||'').trim().slice(0,140)||'…';
+        c.ans[cid]=String(a.v||'').trim().slice(0,300)||'…';
         if(S.players.every(p=>c.ans[p.cid]!==undefined)){c.stage='vote';c.order=shuffle(S.players.map(p=>p.cid))}
         break;
       }
@@ -503,7 +503,7 @@ function viewMemo(c,q){
         <p class="small mute" style="text-align:center">Rede einfach los. Die Aufnahme stoppt von selbst.</p>`;
     }
     if(ui.noMic){
-      return `<textarea id="ft" maxlength="400" rows="4" placeholder="Deine Antwort …" oninput="ui.text=this.value;document.getElementById('ftb').disabled=!this.value.trim()" style="width:100%;font:inherit;font-size:18px;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg2);color:var(--text);resize:none">${esc(ui.text||'')}</textarea>
+      return `<textarea id="ft" maxlength="400" rows="4" placeholder="Deine Antwort, gern 1–3 Sätze …" oninput="ui.text=this.value;document.getElementById('ftb').disabled=!this.value.trim()" style="width:100%;font:inherit;font-size:18px;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg2);color:var(--text);resize:none">${esc(ui.text||'')}</textarea>
         <button class="btn" id="ftb" ${ui.text&&ui.text.trim()?'':'disabled'} onclick="act({k:'answer',v:String(ui.text).slice(0,400)});ui.text=''">Antwort senden</button>`;
     }
     return `<p class="mute" style="text-align:center">Alle beantworten die Frage gleichzeitig als Sprachmemo. Genau ${MEMO_SEC} Sekunden, dann werden die Antworten gleichzeitig abgespielt.</p>
@@ -972,7 +972,7 @@ function viewPlay(){
     if(!c.revealed&&mine===undefined){
       if(c.target===myCid){
         h+=`<p class="mute" style="text-align:center">Du bist dran. Schreib deine Antwort, die anderen bewerten sie danach.</p>
-          <textarea id="ft" maxlength="400" rows="4" placeholder="Deine Antwort …" oninput="ui.text=this.value;document.getElementById('ftb').disabled=!this.value.trim()" style="width:100%;font:inherit;font-size:18px;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg2);color:var(--text);resize:none">${esc(ui.text||'')}</textarea>
+          <textarea id="ft" maxlength="400" rows="4" placeholder="Deine Antwort, gern 1–3 Sätze …" oninput="ui.text=this.value;document.getElementById('ftb').disabled=!this.value.trim()" style="width:100%;font:inherit;font-size:18px;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg2);color:var(--text);resize:none">${esc(ui.text||'')}</textarea>
           <button class="btn" id="ftb" ${ui.text&&ui.text.trim()?'':'disabled'} onclick="act({k:'answer',v:String(ui.text).slice(0,400)});ui.text=''">Antwort senden</button>`;
       } else if(c.target!==BOT&&c.ans[c.target]===undefined){
         h+=`<div class="waiting"><span class="dots">${tn} schreibt die Antwort</span></div>`;
@@ -1009,7 +1009,7 @@ function viewFree(c,q,waitMsg){
   let h='';
   if(c.stage!=='vote'&&!c.revealed){
     if(c.ans[myCid]===undefined){
-      h+=`<textarea id="ft" maxlength="140" rows="3" placeholder="Deine Antwort …" oninput="ui.text=this.value;document.getElementById('ftb').disabled=!this.value.trim()" style="width:100%;font:inherit;font-size:18px;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg2);color:var(--text);resize:none">${esc(ui.text||'')}</textarea>
+      h+=`<textarea id="ft" maxlength="300" rows="3" placeholder="Deine Antwort, gern 1–3 Sätze …" oninput="ui.text=this.value;document.getElementById('ftb').disabled=!this.value.trim()" style="width:100%;font:inherit;font-size:18px;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg2);color:var(--text);resize:none">${esc(ui.text||'')}</textarea>
         <div class="small mute">Anonym. Erst nach der Abstimmung sieht man, wer was geschrieben hat.</div>
         <button class="btn" id="ftb" ${ui.text&&ui.text.trim()?'':'disabled'} onclick="act({k:'answer',v:ui.text});ui.text=''">Abschicken</button>`;
     } else h+=waitMsg();
