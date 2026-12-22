@@ -167,6 +167,8 @@ const DEPTH={lachen:1,alltag:1,kennen:1,moral:2,wir:2,flirt:2,dunkel:2,tiefe:3,h
 Q.slice().forEach(q=>{['vm','vf'].forEach(k=>{if(q[k]){const c=Object.assign({},q,q[k]);delete c.vm;delete c.vf;c.g=k==='vm'?'m':'f';
   if(!q.g)q.g=k==='vm'?'f':'m';Q.push(c)}})});
 const gOf=q=>q.g||(q.r.length===1&&q.r[0]==='ladys'?'f':q.r.length===1&&q.r[0]==='bros'?'m':null);
+const NONE_RX=/^(nichts|nie\b|gar nicht|keine?s?\b|habe ich nicht|ich (habe|bin|mag|poste|rasiere|antworte|google|weiss|esse|gehe|schlafe|stresse|ziehe|sage|bleibe)|ist mir egal|egal|kommt drauf an|weiss ich|sage ich nicht|gibt es)/i;
+Q.forEach(q=>{if(q.t==='w'&&q.o&&!q.o.some(o=>NONE_RX.test(o)))q.o=q.o.concat('Nichts davon')});
 Q.forEach((q,i)=>{q.id=i;if(!q.d)q.d=DEPTH[q.c]||2;
   // stabiler Schlüssel, damit Gedächtnis und Statistik auch nach neuen Fragen stimmen
   const t=q.t+'|'+[q.q,q.qs,q.a,q.b].filter(Boolean).join('|');let h=5381;for(let j=0;j<t.length;j++)h=((h<<5)+h+t.charCodeAt(j))>>>0;q.key=h.toString(36)});
@@ -1002,9 +1004,10 @@ function viewTarget(c,q,waitMsg){
         <button class="btn" onclick="act({k:'answer',v:ui.scale})">${me?'Abschicken':'Tipp abgeben'}</button>`;
     } else {
       if(!ui.marks)ui.marks=[];
-      h+=`<div class="small mute">Markiere alles, was ${me?'auf dich':'auf '+tn} zutrifft. Auch nichts ist möglich.</div><div class="chips">`+
+      h+=`<div class="small mute">Markiere alles, was ${me?'auf dich':'auf '+tn} zutrifft.</div><div class="chips">`+
         q.o.map((t,i)=>`<button class="chip ${ui.marks.includes(i)?'on':''}" onclick="markTap(${i})">${esc(t)}</button>`).join('')+`</div>
-        <button class="btn" onclick="act({k:'answer',v:ui.marks.slice()})">${me?'Abschicken':'Tipp abgeben'} (${ui.marks.length} markiert)</button>`;
+        ${ui.marks.length?`<button class="btn" onclick="act({k:'answer',v:ui.marks.slice()})">${me?'Abschicken':'Tipp abgeben'} (${ui.marks.length} markiert)</button>`
+          :`<button class="btn ghost" onclick="act({k:'answer',v:[]})">${me?'Nichts davon trifft auf mich zu':'Tipp: nichts davon'}</button>`}`;
     }
     return h;
   }
