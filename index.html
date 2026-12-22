@@ -60,6 +60,25 @@ input[type=text]:focus{border-color:var(--hot)}
 .typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
 @keyframes tdot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-5px)}}
 @media (prefers-reduced-motion:reduce){.spotwait *{animation:none!important}}
+.tvmode #app{max-width:1280px;padding:28px 40px}
+.tvmode .qtext{font-size:52px;line-height:1.15}
+.tvmode .qcard{padding:30px 34px}
+.tvmode .opt{font-size:26px;padding:20px}
+.tvmode .bar .in{font-size:24px}.tvmode .bar{height:58px}
+.tvmode .verdict{font-size:32px}
+.tvmode .av{width:84px;height:84px;font-size:36px}
+.tvmode .people{gap:22px}.tvmode .person{font-size:20px}
+.tvmode .chip{font-size:22px}
+.tvmode .card{font-size:22px}
+.tvmode .stat{font-size:64px}
+.tvmode .spotwait{height:380px}.tvmode .spotwait .star{width:150px;height:150px;font-size:60px}.tvmode .spotwait .ring{width:230px;height:230px}.tvmode .spotwait .cap{font-size:28px}
+.tvgrid{display:grid;grid-template-columns:1fr 360px;gap:34px;align-items:start}
+.tvlobby{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;margin-top:20px}
+.tvlobby .qr svg{width:360px;height:360px;background:#fff;padding:18px;border-radius:24px}
+.tvlobby .code{font-size:110px}
+.tvhead{display:flex;justify-content:space-between;align-items:center;font-size:22px;margin-bottom:18px}
+.tvbig{font-size:46px;font-weight:800;line-height:1.15;margin:10px 0}
+.tvsub{font-size:24px;color:var(--mute)}
 .zpool{min-height:52px;padding:10px;border:1.5px dashed var(--line);border-radius:16px;display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
 .zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}
 .zone{min-height:90px;padding:10px;border-radius:16px;background:var(--bg2);border:1.5px solid var(--line);display:flex;flex-direction:column;gap:6px}
@@ -268,7 +287,7 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()
 /* ============================================================
    ZUSTAND (der Host hält die Wahrheit)
    ============================================================ */
-let role=null, S=null, code=null, wantSize=2, wantRounds=1, wantRemote=false;
+let role=null, S=null, code=null, wantSize=2, wantRounds=1, wantRemote=false, wantTV=false;
 let ui={screen:'start', picks:null, self:null, guess:null, vote:null, editing:false, err:'', conn:'ok', lastQ:null, tease:0};
 
 function newState(size,rounds){
@@ -281,7 +300,9 @@ const others=cid=>S.players.filter(p=>p.cid!==cid);
 const partner=cid=>others(cid)[0];
 const pname=cid=>{const p=S.players.find(p=>p.cid===cid);return p?p.name:'?'};
 const jokersOf=cid=>Math.floor(S.done/JOKER_EVERY)-(S.usedJ[cid]||0);
-const hostName=()=>pname(S.host);
+const leaderCid=()=>S&&S.tv?((S.players[0]||{}).cid):S&&S.host;
+const amLead=()=>!!S&&myCid===leaderCid();
+const hostName=()=>pname(leaderCid());
 
 /* ---------- Mischlogik ---------- */
 function weights(){
@@ -354,7 +375,7 @@ function nextQuestion(){
 /* ---------- Aktionen (führt nur der Host aus) ---------- */
 function apply(cid,a){
   if(!S)return;
-  const isHost=cid===S.host;
+  const isHost=cid===leaderCid();
   switch(a.k){
     case 'start': if(isHost&&S.phase==='lobby'&&S.players.length>=2)S.phase='rel'; break;
     case 'rel': if(isHost&&S.phase==='rel'&&relAllowed(a.rel)){S.rel=a.rel;S.phase='rubrics'} break;
@@ -593,9 +614,10 @@ function botStep(){
   else if(q.t==='z')v=q.o.map(()=>S.players[R(S.players.length)].cid);
   apply(BOT,{k:'answer',v});render();
 }
-function host(size,rounds,remote){
+function host(size,rounds,remote,tv){
   if(size==='bot')return hostBot(rounds);
-  role='host';code=rid(5);S=newState(size,rounds);S.remote=!!remote;ui.screen='game';ui.err='';render();
+  role='host';code=rid(5);S=newState(size,rounds);S.remote=!!remote;
+  if(tv){S.tv=true;S.players=[]}ui.screen='game';ui.err='';render();
   mqConnect(()=>{mq.subscribe(T()+'/up',{qos:1});mq.subscribe(T()+'/audio',{qos:1});broadcast()});
   clearInterval(beatTimer);beatTimer=setInterval(()=>broadcast(),15000);
 }
@@ -686,6 +708,8 @@ function render(){
       :`<div class="waiting"><span class="dots">Verbinde mit Spiel ${esc(code)}</span></div><p class="small mute" style="text-align:center">Das kann ein paar Sekunden dauern.</p>`);
     return;
   }
+  document.body.classList.toggle('tvmode',!!(S.tv&&role==='host'));
+  if(S.tv&&role==='host')return renderTV();
   const ph=S.phase;
   let h=topBar();
   if(ui.err)h+=`<div class="banner">${esc(ui.err)}</div>`;
@@ -726,7 +750,8 @@ function renderStart(){
     ${jc?`<button class="btn" onclick="go('join','${esc(jc)}')">Spiel ${esc(jc)} beitreten</button>`
        :`<button class="btn" onclick="go('setup')">Neues Spiel erstellen</button>
          <button class="btn ghost" onclick="go('join')">Mit Code beitreten</button>`}
-    <button class="link" style="display:block;margin:16px auto 0" onclick="ui.screen='stats';render()">📊 Fragen-Statistik</button>
+    ${jc?'':`<button class="link" style="display:block;margin:16px auto 0" onclick="wantTV=true;if(wantSize==='bot')wantSize=4;ui.screen='setup';render()">📺 Auf dem TV spielen</button>`}
+    <button class="link" style="display:block;margin:10px auto 0" onclick="ui.screen='stats';render()">📊 Fragen-Statistik</button>
     <p class="small mute" style="margin-top:22px">Für Erwachsene. Fragen von harmlos bis 18+. Was ihr seht, bestimmt ihr selbst.</p>`;
 }
 function setG(g){myG=g;store('td_g',g);const n=document.getElementById('nm');if(n)myName=n.value.trim().slice(0,20);render()}
@@ -767,10 +792,11 @@ function exportStats(){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='typischdu-statistik.csv';a.click();
 }
 function renderSetup(){
-  const sizes=[2,3,4,5,6,7,8,'bot'];
+  const sizes=wantTV?[2,3,4,5,6,7,8]:[2,3,4,5,6,7,8,'bot'];
   $app.innerHTML=`<div class="top"><span><b style="color:var(--text)">Typisch Du</b></span></div>
     <h2>Wie viele spielen mit?</h2>
-    <p class="mute">Dich mitgezählt. Zu zweit spielt ihr im Duo, ab drei als Gruppe.</p>
+    ${wantTV?'<div class="card small"><b>📺 TV-Modus:</b> Dieser Bildschirm zeigt Fragen, Auflösungen und Punkte für alle. Gespielt wird am Handy. Wer zuerst beitritt, übernimmt die Spielleitung.</div>':''}
+    <p class="mute">${wantTV?'Wie viele Handys spielen mit?':'Dich mitgezählt. Zu zweit spielt ihr im Duo, ab drei als Gruppe.'}</p>
     <div class="sizes">${sizes.map(n=>n==='bot'?`<button class="size ${wantSize==='bot'?'on':''}" onclick="wantSize='bot';render()">🤖<small>Gegen Bot</small></button>`:`<button class="size ${wantSize===n?'on':''}" onclick="wantSize=${n};render()">${n}<small>${n===2?'Duo':'Gruppe'}</small></button>`).join('')}</div>
     <div class="card small">${wantSize==='bot'?'<b>Testmodus:</b> Du spielst allein gegen einen Bot, der zufällig antwortet. Ideal, um alle Fragetypen auszuprobieren. Kein Internet-Server nötig.':wantSize===2
       ?'<b>Duo:</b> Ihr tippt gegenseitig, was der andere wählt. Eine Stimme reicht, damit eine Rubrik ins Spiel kommt.'
@@ -779,13 +805,13 @@ function renderSetup(){
     <p class="mute">Eine Runde hat ${ROUND} Fragen. Nach jeder Runde gibt's einen Zwischenstand.</p>
     <div class="sizes" style="grid-template-columns:repeat(3,1fr)">${[1,2,3].map(n=>`<button class="size ${wantRounds===n?'on':''}" onclick="wantRounds=${n};render()">${n}<small>${n*ROUND} Fragen · ca. ${n*25} Min.</small></button>`).join('')}</div>
     <p class="small mute" style="margin-top:14px">Alles wird getippt. Ihr könnt also zusammen auf dem Sofa oder jeder bei sich zu Hause spielen.</p>
-    <button class="btn" onclick="host(wantSize,wantRounds,wantRemote)">Spiel erstellen</button>
-    <button class="btn ghost" onclick="ui.screen='start';render()">Zurück</button>`;
+    <button class="btn" onclick="host(wantSize,wantRounds,wantRemote,wantTV)">${wantTV?'📺 Auf diesem Bildschirm starten':'Spiel erstellen'}</button>
+    <button class="btn ghost" onclick="wantTV=false;ui.screen='start';render()">Zurück</button>`;
 }
 
 function viewLobby(){
   const n=S.players.length, ready=role!=='host'||(mq&&mq.connected);
-  if(role!=='host')return waitRoom('Gleich geht\'s los',`Warte, bis alle da sind (${n} von ${S.size}).`,{empty:true})+backHome();
+  if(!amLead())return waitRoom('Gleich geht\'s los',`Warte, bis alle da sind (${n} von ${S.size}).`,{empty:true})+backHome();
   return `<h2>Lade deine Leute ein</h2>
     <p class="mute">QR-Code scannen lassen oder den Code durchgeben.</p>
     <div class="card" style="text-align:center">
@@ -882,8 +908,48 @@ function spotWait(cid,verb){
     <div class="star">${ini}</div>
     <div class="cap"><b>${esc(nm)}</b> ${verb}<span class="typing"><i></i><i></i><i></i></span></div></div>`;
 }
+/* ---------- TV-Modus: grosser Bildschirm für alle, gespielt wird am Handy ---------- */
+function renderTV(){
+  const ph=S.phase, n=S.players.length;
+  let h=`<div class="tvhead"><b>Typisch Du · 📺</b><span class="mute">Code <b style="color:var(--text)">${esc(S.code)}</b>${S.rel?' · '+esc(relName(S.rel)):''}</span></div>`;
+  if(ph==='lobby'){
+    h+=`<div class="tvlobby"><div><div class="tvbig">Scannt den Code mit dem Handy</div><div class="tvsub">oder öffnet die Seite und gebt den Code ein. Wer zuerst beitritt, übernimmt die Spielleitung.</div>
+      <div class="code">${esc(S.code)}</div>${people({empty:true})}</div>
+      <div style="text-align:center">${ONLINE?'<div class="qr" id="qr"></div>':'<p class="mute">QR-Code erst online verfügbar.</p>'}</div></div>`;
+  } else if(ph==='rel'){
+    h+=`<div style="text-align:center;margin-top:60px"><div class="tvbig">${esc(hostName())} wählt, wie ihr zueinander steht</div><div class="tvsub"><span class="dots">Gleich geht's los</span></div>${people({pulse:leaderCid()})}</div>`;
+  } else if(ph==='rubrics'){
+    const open=S.players.filter(p=>!S.ready[p.cid]).length;
+    h+=`<div style="text-align:center;margin-top:60px"><div class="tvbig">Alle wählen geheim, was sie heute wollen</div><div class="tvsub">${open?'Noch '+open+' am Wählen':'Los geht\'s!'}</div>${people({done:p=>!!S.ready[p.cid]})}</div>`;
+  } else if(ph==='play'&&S.cur){
+    const c=S.cur,q=Q[c.id],rub=RUBRICS.find(r=>r.id===q.c);
+    let main='';
+    if(c.revealed){main=viewPlay()}
+    else{
+      const inR=S.done%ROUND+1;
+      main=`<div class="prog"><div class="row2"><span>${S.rounds>1?'Runde '+S.round+' von '+S.rounds+' · ':''}Frage <b>${inR}</b> von ${ROUND}</span></div><div class="track"><i style="width:${(inR-1)/ROUND*100}%"></i></div></div>`;
+      main+=`<div class="card qcard"><div class="qtype">${q.yn?'Ja oder Nein':TYPE_LABEL[q.t]} · ${esc(rub.name)}</div>`;
+      main+=q.t==='l'?`<div class="qtext">${fill(q.a,null)}<br><span class="mute" style="font-size:.6em">oder</span><br>${fill(q.b,null)}</div>`:`<div class="qtext">${fill(q.q,null)}</div>`;
+      main+=`</div>`;
+      if(c.stage==='vote'){
+        main+=`<div class="tvsub" style="text-align:center;margin-top:20px">Alle Antworten sind da. Jetzt wird abgestimmt.</div>`+people({done:p=>c.v2[p.cid]!==undefined});
+      } else {
+        const open=S.players.filter(p=>c.ans[p.cid]===undefined);
+        if(open.length===1&&open[0].cid===c.target&&['r','w','k','s','m'].includes(q.t))main+=spotWait(c.target,q.t==='r'?'schreibt gerade':'ist im Rampenlicht und überlegt');
+        else main+=`<div class="tvsub" style="text-align:center;margin-top:20px">${n-open.length} von ${n} haben geantwortet</div>`+people({done:p=>c.ans[p.cid]!==undefined});
+      }
+    }
+    h+=`<div class="tvgrid"><div>${main}</div><div><div class="label">Punkte</div>${board()}</div></div>`;
+  } else if(ph==='break'){h+=viewBreak()}
+  else if(ph==='end'){h+=viewEnd()}
+  $app.innerHTML=h;
+  requestAnimationFrame(()=>document.querySelectorAll('.bar i[data-w]').forEach(el=>{setTimeout(()=>el.style.width=el.dataset.w+'%',60)}));
+  const qrEl=document.getElementById('qr');
+  if(qrEl&&ONLINE&&window.qrcode){const qr=qrcode(0,'M');qr.addData(joinUrl());qr.make();qrEl.innerHTML=qr.createSvgTag({cellSize:6,margin:0,scalable:true})}
+}
+
 function viewRel(){
-  if(role!=='host')return waitRoom('Gleich geht\'s los',`<span class="dots">${esc(hostName())} wählt gerade, wie ihr zueinander steht</span>`,{pulse:S.host});
+  if(!amLead())return waitRoom('Gleich geht\'s los',`<span class="dots">${esc(hostName())} wählt gerade, wie ihr zueinander steht</span>`,{pulse:leaderCid()});
   const list=RELS.filter(r=>duo()?r.duo:r.grp);
   return `<h2>Wie steht ihr zueinander?</h2>
     <p class="mute">Das bestimmt, welche Fragen überhaupt möglich sind.</p>
@@ -900,13 +966,13 @@ function viewRubrics(editing){
     ${groups.map(g=>`<div class="group"><h3>${g}</h3><div class="chips">${RUBRICS.filter(r=>r.group===g&&rubricOk(r.id)).map(r=>
       `<button class="chip ${r.spicy?'spicy':''} ${ui.picks.includes(r.id)?'on':''}" onclick="togglePick('${r.id}')">${r.name}</button>`).join('')}</div></div>`).join('')}
     <button class="btn" ${ui.picks.length?'':'disabled'} onclick="sendPicks()">${editing?'Speichern':'Fertig, geheim abschicken'}</button>
-    ${editing?'<button class="btn ghost" onclick="ui.editing=false;ui.picks=null;render()">Abbrechen</button>':(role==='host'?'<button class="back" onclick="act({k:\'back\'})">← Zurück zur Beziehung</button>':'')}`;
+    ${editing?'<button class="btn ghost" onclick="ui.editing=false;ui.picks=null;render()">Abbrechen</button>':(amLead()?'<button class="back" onclick="act({k:\'back\'})">← Zurück zur Beziehung</button>':'')}`;
 }
 function togglePick(id){const i=ui.picks.indexOf(id);i>=0?ui.picks.splice(i,1):ui.picks.push(id);render()}
 function sendPicks(){act({k:'picks',picks:ui.picks.slice()});ui.picks=null;ui.editing=false;render()}
 function viewWaitPicks(){
   const open=S.players.filter(p=>!S.ready[p.cid]).length;
-  return waitRoom('Abgeschickt.',`Deine Auswahl bleibt geheim. <span class="dots">Noch ${open} am Wählen</span>`,{done:p=>!!S.ready[p.cid]})+(role==='host'?'<button class="back" onclick="act({k:\'back\'})">← Zurück zur Beziehung</button>':'');
+  return waitRoom('Abgeschickt.',`Deine Auswahl bleibt geheim. <span class="dots">Noch ${open} am Wählen</span>`,{done:p=>!!S.ready[p.cid]})+(amLead()?'<button class="back" onclick="act({k:\'back\'})">← Zurück zur Beziehung</button>':'');
 }
 
 function viewPlay(){
@@ -916,7 +982,7 @@ function viewPlay(){
   const inR=S.done%ROUND+1, myPts=S.pts[myCid]||0;
   const rank=1+S.players.filter(p=>(S.pts[p.cid]||0)>myPts).length;
   const w8=weights(), spicyOn=SPICY.some(r=>w8[r])&&S.rel!=='familie', toSpicy=SPICY_FROM-c.n;
-  let h=`<div class="prog"><div class="row2"><span>${S.rounds>1?'Runde '+S.round+' von '+S.rounds+' · ':''}Frage <b>${inR}</b> von ${ROUND}</span><span><b>${myPts}</b> Punkte · Platz ${rank}</span></div>
+  let h=`<div class="prog"><div class="row2"><span>${S.rounds>1?'Runde '+S.round+' von '+S.rounds+' · ':''}Frage <b>${inR}</b> von ${ROUND}</span>${S.tv&&role==='host'?'':`<span><b>${myPts}</b> Punkte · Platz ${rank}</span>`}</div>
     <div class="track"><i style="width:${(inR-1)/ROUND*100}%"></i></div>
     ${spicyOn&&toSpicy>0&&toSpicy<=4?`<div class="small" style="margin-top:6px;color:var(--hot2)">🔥 18+ in ${toSpicy} ${toSpicy===1?'Frage':'Fragen'}</div>`:''}</div>`;
   if(S.jokerBy&&S.jokerBy.n<c.n)h+=`<div class="announce">🃏 ${esc(S.jokerBy.name)} hat einen Joker gezogen. Neue Frage!</div>`;
@@ -1024,11 +1090,12 @@ function viewPlay(){
     }
   }
 
+  if(S.tv&&role==='host')return h;
   const j=jokersOf(myCid), toNext=JOKER_EVERY-(S.done%JOKER_EVERY);
   const canJ=j>0&&!c.revealed;
   h+=`<div class="foot">
     <button class="joker" ${canJ?'':'disabled'} onclick="act({k:'joker'})">🃏 Joker ${j>0?'('+j+')':'· noch '+toNext}</button>
-    <span><button class="link" onclick="ui.editing=true;render()">Rubriken</button>${role==='host'?' · <button class="link" onclick="if(confirmEnd())act({k:\'end\'})">Beenden</button>':''}</span></div>`;
+    <span><button class="link" onclick="ui.editing=true;render()">Rubriken</button>${amLead()?' · <button class="link" onclick="if(confirmEnd())act({k:\'end\'})">Beenden</button>':''}</span></div>`;
   return h;
 }
 /* ---------- Freitext ---------- */
@@ -1121,6 +1188,7 @@ function markTap(i){const k=ui.marks.indexOf(i);k>=0?ui.marks.splice(k,1):ui.mar
 
 const REACT=['😂','😳','🔥','🙄','❤️','🤯'];
 function nextBtn(c){
+  if(S.tv&&role==='host')return '';
   const g=(c.gain||{})[myCid]||0, last=S.done%ROUND===ROUND-1, re=c.react||{};
   const theirs=S.players.filter(p=>p.cid!==myCid&&re[p.cid]).map(p=>esc(p.name)+' '+re[p.cid]).join(' · ');
   const reactRow=`<div style="display:flex;justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap">${REACT.map(e=>`<button class="chip ${re[myCid]===e?'on':''}" style="font-size:20px;padding:6px 12px" onclick="act({k:'react',e:'${e}'})">${e}</button>`).join('')}</div>${theirs?`<div class="small mute" style="text-align:center;margin-top:6px">${theirs}</div>`:''}`;
@@ -1142,7 +1210,7 @@ function viewBreak(){
   const lead=S.players.slice().sort((a,b)=>(S.pts[b.cid]||0)-(S.pts[a.cid]||0))[0];
   let h=`<h2>Runde ${S.round} von ${S.rounds} geschafft.</h2><p class="mute">${esc(lead.name)} führt. Noch ${S.rounds-S.round} ${S.rounds-S.round===1?'Runde':'Runden'}, alles ist noch offen.</p>`;
   h+=board()+titles();
-  if(role==='host')h+=`<button class="btn" onclick="act({k:'round'})">Runde ${S.round+1} starten</button><button class="btn ghost" onclick="act({k:'end'})">Hier aufhören</button>`;
+  if(amLead())h+=`<button class="btn" onclick="act({k:'round'})">Runde ${S.round+1} starten</button><button class="btn ghost" onclick="act({k:'end'})">Hier aufhören</button>`;
   else h+=`<div class="waiting"><span class="dots">${esc(hostName())} startet gleich die nächste Runde</span></div>`;
   return h;
 }
@@ -1158,7 +1226,7 @@ function viewEnd(){
     h+=`<div class="card" style="text-align:center"><div class="small mute">So gut kennt ihr euch</div><div class="stat">${both}%</div><div class="small mute">${S.players.map(p=>esc(p.name)+': '+pct(p)+'%').join(' · ')}</div></div>`;
   }
   h+=board()+titles();
-  if(role==='host')h+=`<button class="btn" onclick="act({k:'more'})">Noch eine Runde</button>`;
+  if(amLead())h+=`<button class="btn" onclick="act({k:'more'})">Noch eine Runde</button>`;
   else h+=`<div class="waiting">${esc(hostName())} entscheidet, ob ihr weiterspielt.</div>`;
   return h+`<button class="btn ghost" onclick="location.href=location.pathname">Neues Spiel</button>`;
 }
