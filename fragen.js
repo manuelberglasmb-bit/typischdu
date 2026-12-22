@@ -11,6 +11,7 @@ const DATE=['kennenlernen','paar','plus'];
 const CLOSE=['beste','freunde','bros','ladys','paar','plus','kennenlernen'];
 const WIR=['freunde','beste','paar','plus','familie','bros','ladys'];
 const NAH=['paar','plus'];
+const SEX=['beste','bros','ladys','paar','plus'];
 
 const Q=[
 /* ===== Lieber …? ===== */
@@ -1349,4 +1350,90 @@ const Q=[
 {t:'z',c:'lachen',r:BRO,d:1,h:1,q:'Wer ist welcher Typ Mann?',o:['Grill-Chef','Gym-Bro','Gamer','Der Romantiker','Der Handwerker','Der Partylöwe']},
 {t:'z',c:'heiss',r:BRO,d:2,h:3,q:'Wer hat welche Flirt-Taktik?',o:['Direkt ansprechen','Lustige Sprüche','Cool tun','Über Freunde','Nur online','Abwarten, bis sie kommt']},
 {t:'z',c:'versaut',r:BRO,d:3,h:4,q:'Wer hat was schon gemacht, was glaubt ihr?',o:['One-Night-Stand im Ausland','Mit einer Kollegin von der Arbeit','Dreier','Sex im Auto','Am ersten Date im Bett','Den Namen danach nicht mehr gewusst']},
+/* ===== Paket 17: Explizit – Körper, Praktiken, Fetische, Bi/Gay, Geld & Sex, Gefühle ===== */
+/* --- Körper: Form, Länge, Erektion, Feuchtigkeit --- */
+{t:'w',c:'koerper',r:SEX,d:3,h:4,q:'Was ist dir an einem Penis wirklich wichtig?',o:['Länge','Dicke','Form','Gepflegt','Wie hart er wird','Ehrlich egal'],g:'f',vm:{q:'Wie zufrieden bist du mit deinem Penis?',o:['Sehr, kein Thema','Ganz zufrieden','Wäre gern länger','Wäre gern dicker','Sage ich nicht']}},
+{t:'w',c:'koerper',r:SEX,d:3,h:4,q:'Was magst du optisch untenrum bei einem Mann?',o:['Komplett rasiert','Getrimmt','Natürlich','Beschnitten','Unbeschnitten','Ist mir egal'],g:'f',vm:{q:'Wie trägst du es untenrum?',o:['Komplett rasiert','Getrimmt','Natürlich','Nur die Eier rasiert','Kommt aufs Date an']}},
+{t:'w',c:'koerper',r:SEX,d:3,h:4,q:'Wie schnell wirst du feucht, wenn es passt?',o:['Sofort','Nach einem guten Kuss','Braucht Vorspiel','Braucht Zeit und Gleitgel','Kommt auf den Tag an'],g:'f',vm:{q:'Wie schnell hast du eine Erektion, wenn es passt?',o:['Sofort','Nach einem guten Kuss','Braucht etwas Vorspiel','Kommt auf den Kopf an','Manchmal ungewollt im falschen Moment']}},
+{t:'w',c:'koerper',r:SEX,d:3,h:4,q:'Hast du schon gesquirtet?',o:['Ja, öfter','Einmal, war überrascht','Nein, möchte es aber mal','Nein, interessiert mich nicht','Weiss nicht, ob das gezählt hat'],g:'f',vm:{q:'Hast du schon erlebt, dass eine Frau squirtet?',o:['Ja, öfter','Einmal, war überrascht','Nein, möchte ich aber mal','Nein, brauche ich nicht','Ich glaube, ja?']}},
+{t:'w',c:'koerper',r:SEX,d:3,h:4,q:'Wo bist du am empfindlichsten?',o:['Hals','Brustwarzen','Innenseite der Oberschenkel','Ohren','Rücken','Untenrum, nur da']},
+{t:'w',c:'koerper',r:SEX,d:3,h:4,q:'Was findest du an einem Körper am heissesten?',o:['Muskeln','Adern an Armen und Händen','Schöne Hände','Kurven','Der Po','Die Lippen']},
+{t:'w',c:'koerper',r:SEX,d:3,h:4,q:'Wie stehst du zu Füssen?',o:['Totaler Turn-on','Gepflegt ja, mehr nicht','Neutral','Bitte weg damit','Mein heimlicher Fetisch']},
+{t:'k',c:'koerper',r:SEX,d:3,h:4,q:'Wie wichtig ist {T} die Grösse wirklich?',qs:'Wie wichtig ist dir die Grösse wirklich?',lo:'egal',hi:'sehr'},
+{t:'k',c:'koerper',r:SEX,d:3,h:4,q:'Wie gern hat {T} es nass und schmutzig?',qs:'Wie gern hast du es nass und schmutzig?',lo:'clean',hi:'je mehr, desto besser'},
+{t:'s',c:'koerper',r:SEX,d:3,h:4,q:'Was macht {T} körperlich am meisten an?',qs:'Was macht dich körperlich am meisten an?',o:['Starke Arme','Ein schöner Po','Hände','Der Hals'],hi:'am meisten',lo:'am wenigsten'},
+/* --- Praktiken: Blowjob, Lecken, Fingern, Anal, Sperma --- */
+{t:'w',c:'versaut',r:SEX,d:3,h:4,q:'Wie stehst du zum Blasen?',o:['Liebe ich','Mache ich gern, wenn er sauber ist','Nur als Vorspiel','Eher Pflicht','Mache ich nicht'],g:'f',vm:{q:'Wie wichtig ist dir ein Blowjob?',o:['Das Beste überhaupt','Schön, aber kein Muss','Nur, wenn sie es mag','Lieber selbst lecken','Brauche ich nicht']}},
+{t:'w',c:'versaut',r:SEX,d:3,h:4,q:'Schlucken oder nicht?',o:['Schlucken','Ausspucken','Lieber woanders hin','Gar nicht im Mund','Kommt auf den Mann an'],g:'f',vm:{q:'Wohin kommst du am liebsten?',o:['In sie','In den Mund','Auf den Körper','Ins Kondom, Hauptsache sicher','Ist mir egal']}},
+{t:'w',c:'versaut',r:SEX,d:3,h:4,q:'Wie gut lässt du dich lecken?',o:['Kann stundenlang','Kurz, dann will ich mehr','Bin zu nervös dabei','Ich komme nur so','Mag ich nicht so'],g:'f',vm:{q:'Wie gern leckst du?',o:['Mache ich am liebsten','Gern, als Vorspiel','Nur, wenn sie frisch ist','Kann ich nicht gut','Mache ich nicht']}},
+{t:'w',c:'versaut',r:SEX,d:3,h:4,q:'Fingern: wie hättest du es am liebsten?',o:['Langsam und sanft','Schnell und fest','Mit Lecken kombiniert','Ich mach es lieber selbst','Gar nicht'],g:'f',vm:{q:'Wie gut kannst du fingern, ehrlich?',o:['Sie kommt jedes Mal','Ganz gut','Ich frage, was sie will','Unsicher','Lieber mit dem Mund']}},
+{t:'w',c:'versaut',r:SEX,d:3,h:4,q:'Wie stehst du zu Anal?',o:['Mag ich','Schon probiert, nichts für mich','Würde ich mal probieren','Nur mit dem Finger','Absolut nicht']},
+{t:'w',c:'versaut',r:SEX,d:3,h:4,q:'Rimming, also am Po lecken?',o:['Geben und nehmen gern','Nur nehmen','Nur geben','Würde ich probieren','Nie im Leben']},
+{t:'w',c:'versaut',r:SEX,d:3,h:4,q:'Was hältst du von Sperma auf dem Körper?',o:['Turnt mich an','Okay, wenn danach geduscht wird','Lieber nicht','Igitt','Kommt auf die Stelle an']},
+{t:'m',c:'versaut',r:SEX,d:3,h:4,q:'Was davon hat {T} schon gemacht?',qs:'Was davon hast du schon gemacht?',o:['69','Deepthroat','Anal','Facesitting','Sex mit Gleitgel-Exzess','Kondom vergessen und bereut']},
+{t:'m',c:'versaut',r:SEX,d:3,h:4,q:'Was davon möchte {T} öfter?',qs:'Was davon möchtest du öfter?',o:['Lecken','Blasen','Fingern','Massagen mit Happy End','Sex unter der Dusche','Morgensex']},
+{t:'l',c:'versaut',r:SEX,d:3,h:4,a:'Nur noch Oralsex, nie mehr Penetration',b:'Nur noch Penetration, nie mehr Oral'},
+{t:'l',c:'versaut',r:SEX,d:3,h:4,a:'Immer mit Kondom, dafür alles erlaubt',b:'Ohne Kondom, aber nur noch Missionar'},
+{t:'l',c:'versaut',r:SEX,d:3,h:4,a:'Eine Stunde nur gefingert oder geleckt werden',b:'Eine Stunde nur selbst verwöhnen'},
+/* --- Toys, Pornos, Bücher, Webseiten --- */
+{t:'w',c:'versaut',r:SEX,d:3,h:4,q:'Welches Toy hast du?',o:['Vibrator','Satisfyer oder Druckwellen-Toy','Dildo','Cockring','Analplug','Keins']},
+{t:'w',c:'versaut',r:SEX,d:3,h:4,q:'Was schaust oder liest du, um in Stimmung zu kommen?',o:['Pornos','Erotische Bücher','Erotik-Hörbücher','Fanfiction','Fotos','Nur meine Fantasie']},
+{t:'w',c:'versaut',r:SEX,d:3,h:4,q:'Welche Art Porno schaust du am ehesten?',o:['Amateur','Paare, echt wirkend','Lesbisch','Gay','Hart und schmutzig','Keine Pornos']},
+{t:'k',c:'versaut',r:SEX,d:3,h:4,q:'Wie peinlich wäre {T}s Pornoverlauf für die Runde?',qs:'Wie peinlich wäre dein Pornoverlauf für die Runde?',lo:'harmlos',hi:'Auswandern'},
+{t:'k',c:'versaut',r:SEX,d:3,h:4,q:'Wie oft macht es sich {T} selbst?',qs:'Wie oft machst du es dir selbst?',lo:'nie',hi:'täglich'},
+{t:'f',c:'versaut',r:SEX,d:3,h:4,q:'Welchen Suchbegriff hat {T} auf einer Pornoseite schon eingegeben?',qs:'Welchen Suchbegriff hast du auf einer Pornoseite schon eingegeben?'},
+{t:'f',c:'versaut',r:SEX,d:3,h:4,q:'Wo hat es sich {T} schon einmal selbst gemacht, wo man es nicht sollte?',qs:'Wo hast du es dir schon einmal selbst gemacht, wo man es nicht sollte?'},
+{t:'m',c:'versaut',r:SEX,d:3,h:4,q:'Was davon hat {T} schon gekauft?',qs:'Was davon hast du schon gekauft?',o:['Ein Toy online','Etwas im Sexshop vor Ort','Gleitgel mit Geschmack','Handschellen','Ein Kostüm','Ein Erotikbuch']},
+/* --- Kostüme, Reizwäsche, Fetisch --- */
+{t:'w',c:'versaut',r:SEX,d:3,h:4,q:'Welches Kostüm würdest du im Bett tragen?',o:['Krankenschwester oder Arzt','Polizei','Lehrerin oder Lehrer','Latex','Dienstmädchen','Gar keins']},
+{t:'w',c:'versaut',r:SEX,d:3,h:4,q:'Welche Reizwäsche macht dich am meisten an?',o:['Spitze','Strapse','Netzstrümpfe','Body','Latex oder Leder','Nichts, nackt ist am besten']},
+{t:'m',c:'versaut',r:SEX,d:3,h:4,q:'Welcher Fetisch reizt {T}?',qs:'Welcher Fetisch reizt dich?',o:['Füsse','Latex oder Leder','Rollenspiel mit Machtgefälle','Schlagen und Spanking','Würgen, abgesprochen','Natursekt']},
+{t:'s',c:'versaut',r:SEX,d:3,h:4,q:'Was würde {T} am ehesten mal ausprobieren?',qs:'Was würdest du am ehesten mal ausprobieren?',o:['Spanking','Fesseln','Augenbinde','Wachsspiele'],hi:'am ehesten',lo:'nie'},
+{t:'k',c:'versaut',r:SEX,d:3,h:4,q:'Wie kinky ist {T} wirklich?',qs:'Wie kinky bist du wirklich?',lo:'Vanilla',hi:'Schublade voll'},
+{t:'l',c:'versaut',r:SEX,d:3,h:4,a:'Eine Nacht in Latex',b:'Eine Nacht komplett gefesselt'},
+{t:'r',c:'versaut',r:SEX,d:3,h:4,q:'{T}, welchen Fetisch hast du, den hier niemand vermuten würde?'},
+/* --- Küssen, Hände, Muskeln, Massagen --- */
+{t:'w',c:'heiss',r:SEX,d:2,h:3,q:'Wie küsst du am liebsten?',o:['Langsam und zart','Mit viel Zunge','Wild mit Beissen','Am Hals statt am Mund','Kommt auf die Stimmung an']},
+{t:'w',c:'heiss',r:SEX,d:2,h:3,q:'Was ist bei Händen sexy?',o:['Grosse Hände','Sichtbare Adern','Gepflegte Nägel','Ringe','Wie sie anfassen']},
+{t:'w',c:'heiss',r:SEX,d:2,h:3,q:'Massage: was soll daraus werden?',o:['Nur entspannen','Langsam mehr','Happy End','Ich massiere lieber','Ich schlafe immer ein']},
+{t:'k',c:'heiss',r:SEX,d:2,h:3,q:'Wie gut küsst {T}, nach eigener Einschätzung?',qs:'Wie gut küsst du, nach eigener Einschätzung?',lo:'Waschmaschine',hi:'legendär'},
+{t:'f',c:'heiss',r:SEX,d:2,h:3,q:'Was war {T}s bester Kuss, wo und mit wem ungefähr?',qs:'Was war dein bester Kuss, wo und mit wem ungefähr?'},
+/* --- Gruppensex, Zuschauen --- */
+{t:'w',c:'versaut',r:SEX,d:3,h:4,q:'Gruppensex: wie weit würdest du gehen?',o:['Nur in Gedanken','Dreier ja','Swingerclub mal anschauen','Schon gemacht','Nie']},
+{t:'w',c:'versaut',r:SEX,d:3,h:4,q:'Zuschauen oder angeschaut werden?',o:['Zuschauen','Angeschaut werden','Beides','Spiegel reicht mir','Keins von beidem']},
+{t:'m',c:'versaut',r:SEX,d:3,h:4,q:'Was davon reizt {T}?',qs:'Was davon reizt dich?',o:['Dreier mit zwei Frauen','Dreier mit zwei Männern','Swingerclub','Sex, bei dem jemand zuschaut','Paartausch','Einmal Pornodreh']},
+{t:'l',c:'versaut',r:SEX,d:3,h:4,a:'Ein Dreier mit zwei Fremden',b:'Ein Dreier mit jemandem, den du kennst'},
+{t:'l',c:'versaut',r:SEX,d:3,h:4,a:'Du schaust einem Paar beim Sex zu',b:'Ein Paar schaut euch beim Sex zu'},
+/* --- Bi, Gay, Lesbisch --- */
+{t:'w',c:'versaut',r:SEX,d:3,h:4,q:'Hattest du schon mal Gedanken ans gleiche Geschlecht?',o:['Nie','Kurz, beim Ausgang','Öfter, als ich zugebe','Schon geküsst','Schon mehr gemacht']},
+{t:'k',c:'versaut',r:SEX,d:3,h:4,q:'Wie offen ist {T} für das gleiche Geschlecht?',qs:'Wie offen bist du für das gleiche Geschlecht?',lo:'null',hi:'komplett'},
+{t:'f',c:'versaut',r:SEX,d:3,h:4,q:'Welche Person des gleichen Geschlechts (Promi) würde {T} schwach machen?',qs:'Welcher Promi des gleichen Geschlechts würde dich schwach machen?'},
+{t:'l',c:'versaut',r:SEX,d:3,h:4,a:'Ein Kuss mit dem gleichen Geschlecht',b:'Eine Nacht ohne Kuss mit dem anderen'},
+{t:'w',c:'versaut',r:LADY,d:3,h:4,q:'Wie stehst du zu Frauen?',o:['Nur Freundinnen','Schon geknutscht','Schon mehr gemacht','Würde ich mal probieren','Bin bi']},
+{t:'w',c:'versaut',r:BRO,d:3,h:4,q:'Ganz ehrlich: wie stehst du zu Männern?',o:['Null Interesse','Neugierig, nie gemacht','Schon geknutscht','Schon mehr','Bin bi']},
+/* --- Geld und Sex --- */
+{t:'w',c:'dunkel',r:SEX,d:3,h:4,q:'Hast du schon für Sex oder Erotik bezahlt?',o:['Nie','Stripclub','Massage mit Extra','Bordell','Camgirl oder Camboy','Sage ich nicht']},
+{t:'w',c:'dunkel',r:SEX,d:3,h:4,q:'Würdest du Bilder oder Videos von dir verkaufen?',o:['Nie','Nur Füsse','Ohne Gesicht ja','Mache ich schon','Für genug Geld alles']},
+{t:'w',c:'dunkel',r:SEX,d:3,h:4,q:'Würdest du getragene Wäsche verkaufen?',o:['Socken ja','Unterwäsche ja','Beides','Niemals','Wer kauft sowas?']},
+{t:'k',c:'dunkel',r:SEX,d:3,h:4,q:'Für wie viel Geld würde {T} ein Jahr lang OnlyFans machen?',qs:'Für wie viel Geld würdest du ein Jahr lang OnlyFans machen?',lo:'nie',hi:'gratis'},
+{t:'l',c:'dunkel',r:SEX,d:3,h:4,a:'Einmal ins Bordell, alles bezahlt',b:'Ein Jahr ein heimliches OnlyFans'},
+{t:'r',c:'dunkel',r:SEX,d:3,h:4,q:'{T}, was müsste man dir zahlen, damit du einen Porno drehst? Und mit wem?'},
+/* --- Gefühle und Empfinden --- */
+{t:'w',c:'heiss',r:SEX,d:3,h:3,q:'Was fühlt sich beim Sex am besten an?',o:['Der Moment, wenn es losgeht','Der Höhepunkt','Haut an Haut','Gewollt werden','Danach ineinander liegen']},
+{t:'w',c:'heiss',r:SEX,d:3,h:3,q:'Wann fühlst du dich im Bett am verletzlichsten?',o:['Nackt im hellen Licht','Beim Kommen','Wenn ich etwas Neues sage','Danach','Nie']},
+{t:'w',c:'heiss',r:SEX,d:3,h:3,q:'Was brauchst du nach dem Sex?',o:['Kuscheln','Reden','Essen','Allein sein','Eine zweite Runde']},
+{t:'s',c:'heiss',r:SEX,d:3,h:3,q:'Was gibt {T} beim Sex das beste Gefühl?',qs:'Was gibt dir beim Sex das beste Gefühl?',o:['Begehrt werden','Kontrolle haben','Loslassen','Nähe'],hi:'am meisten',lo:'am wenigsten'},
+{t:'k',c:'heiss',r:SEX,d:3,h:3,q:'Wie sehr kann {T} beim Sex den Kopf ausschalten?',qs:'Wie sehr kannst du beim Sex den Kopf ausschalten?',lo:'Kopfkino',hi:'komplett weg'},
+{t:'k',c:'heiss',r:SEX,d:3,h:3,q:'Wie wohl fühlt sich {T} nackt vor jemand Neuem?',qs:'Wie wohl fühlst du dich nackt vor jemand Neuem?',lo:'Licht aus',hi:'völlig frei'},
+{t:'f',c:'heiss',r:SEX,d:3,h:3,q:'Welches Gefühl beim Sex kann {T} kaum beschreiben?',qs:'Welches Gefühl beim Sex kannst du kaum beschreiben?'},
+{t:'r',c:'heiss',r:SEX,d:3,h:3,q:'{T}, wann hast du beim Sex zum ersten Mal wirklich losgelassen?'},
+{t:'r',c:'heiss',r:SEX,d:3,h:3,q:'{T}, was ist für dich der Unterschied zwischen gutem Sex und Sex mit Gefühl?'},
+/* --- Paar und Freundschaft+ --- */
+{t:'w',c:'versaut',r:NAH,d:3,h:4,q:'Was würdest du gerne mal mit {P} gemeinsam schauen?',o:['Einen Porno','Ein erotisches Buch vorlesen','Uns selbst im Spiegel','Ein Video von uns','Nichts, wir machen lieber']},
+{t:'w',c:'versaut',r:NAH,d:3,h:4,q:'Welches Toy sollte {P} mal an dir benutzen?',o:['Vibrator','Augenbinde','Handschellen','Plug','Ein Massageöl','Keins']},
+{t:'k',c:'versaut',r:NAH,d:3,h:4,q:'Wie sehr würde {T} {P} beim Selbstbefriedigen zuschauen wollen?',qs:'Wie sehr würdest du {P} beim Selbstbefriedigen zuschauen wollen?',lo:'nicht',hi:'sofort'},
+{t:'l',c:'versaut',r:NAH,d:3,h:4,a:'{P} filmt euch beim Sex',b:'{P} macht Nacktfotos von dir'},
+{t:'f',c:'versaut',r:NAH,d:3,h:4,q:'Welche Körperstelle von {P} findet {T} am heissesten?',qs:'Welche Körperstelle von {P} findest du am heissesten?'},
+{t:'z',c:'versaut',r:NAH,d:3,h:4,q:'Wer von euch mag was mehr?',o:['Lecken','Blasen','Fingern','Toys','Dirty Talk','Spanking','Zuschauen']},
+{t:'z',c:'versaut',r:['beste','bros','ladys'],d:3,h:4,q:'Wem traut ihr was zu?',o:['Ein OnlyFans','Schon im Swingerclub gewesen','Ein heimliches Toy-Lager','Sex mit dem gleichen Geschlecht','Schon für Sex bezahlt','Pornos mit Story']},
 ];
