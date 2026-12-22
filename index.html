@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="fragen.js?v=14"></script>
+<script src="fragen.js?v=15"></script>
 <style>
 :root{
   --bg:#1b1024; --bg2:#26172f; --card:#2f1d3a; --line:#4a3155;
@@ -191,7 +191,9 @@ Q.slice().forEach(q=>{['vm','vf'].forEach(k=>{if(q[k]){const c=Object.assign({},
   if(!q.g)q.g=k==='vm'?'f':'m';Q.push(c)}})});
 const gOf=q=>q.g||(q.r.length===1&&q.r[0]==='ladys'?'f':q.r.length===1&&q.r[0]==='bros'?'m':null);
 const NONE_RX=/^(nichts|nie\b|gar nicht|keine?s?\b|habe ich nicht|ich (habe|bin|mag|poste|rasiere|antworte|google|weiss|esse|gehe|schlafe|stresse|ziehe|sage|bleibe)|ist mir egal|egal|kommt drauf an|weiss ich|sage ich nicht|gibt es)/i;
-Q.forEach(q=>{if(q.t==='w'&&q.o&&!q.o.some(o=>NONE_RX.test(o)))q.o=q.o.concat('Nichts davon')});
+// Ja/Nein-Fragen (t:'j') laufen wie Tipp-Fragen mit zwei Knöpfen
+Q.forEach(q=>{if(q.t==='j'){q.t='w';q.yn=true;q.o=['Ja','Nein']}});
+Q.forEach(q=>{if(q.t==='w'&&!q.yn&&q.o&&!q.o.some(o=>NONE_RX.test(o)))q.o=q.o.concat('Nichts davon')});
 Q.forEach((q,i)=>{q.id=i;if(!q.d)q.d=DEPTH[q.c]||2;
   // stabiler Schlüssel, damit Gedächtnis und Statistik auch nach neuen Fragen stimmen
   const t=q.t+'|'+[q.q,q.qs,q.a,q.b].filter(Boolean).join('|');let h=5381;for(let j=0;j<t.length;j++)h=((h<<5)+h+t.charCodeAt(j))>>>0;q.key=h.toString(36)});
@@ -920,9 +922,9 @@ function viewPlay(){
   if(S.jokerBy&&S.jokerBy.n<c.n)h+=`<div class="announce">🃏 ${esc(S.jokerBy.name)} hat einen Joker gezogen. Neue Frage!</div>`;
   if(c.announce)h+=`<div class="announce">🔥 Ab jetzt wird's spicy. ${duo()?(c.wanted>1?'Ihr wolltet das beide.':'Einer von euch wollte das …'):c.wanted+' von '+n+' wollten das. Wer wohl?'}</div>`;
   const spot=c.spot||(!duo()&&(q.t==='l'||q.t==='w'))||['s','k','m'].includes(q.t)||(q.t==='f'&&q.qs);
-  h+=`<div class="card qcard"><div class="qtype">${memoMode(c)?'Sprachmemo':TYPE_LABEL[q.t]} · ${esc(rub.name)}</div>`;
+  h+=`<div class="card qcard"><div class="qtype">${memoMode(c)?'Sprachmemo':q.yn?'Ja oder Nein':TYPE_LABEL[q.t]} · ${esc(rub.name)}</div>`;
   if(spot)h+=`<div class="small" style="margin-top:6px">Im Rampenlicht: <span class="target">${esc(pname(c.target))}</span></div>`;
-  h+=q.t==='l'?`<div class="qtext">Lieber …</div>`:`<div class="qtext">${fill(q.qs&&myCid===c.target?q.qs:q.q,myCid)}</div>`;
+  h+=q.t==='l'?`<div class="qtext">Lieber …</div>`:`<div class="qtext">${fill(q.qs&&(myCid===c.target||(q.yn&&duo()&&!c.spot))?q.qs:q.q,myCid)}</div>`;
   h+=`<div class="wanted">Frage ${c.n} · ${duo()?(c.wanted>1?'von euch beiden gewünscht':'von einem von euch gewünscht'):'von '+c.wanted+' von '+n+' gewünscht'}</div></div>`;
 
   const mine=c.ans[myCid];
@@ -931,20 +933,21 @@ function viewPlay(){
 
   if(q.t==='l'||q.t==='w'){
     const opts=q.t==='l'?[q.a,q.b]:q.o;
+    const ynWrap=x=>q.yn?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${x}</div>`:x;
     const mkOpt=(t,i,key,viewer)=>(q.t==='l'&&i===1?'<div class="or">oder</div>':'')+`<button class="opt ${q.t==='l'?'ab':''} ${ui[key]===i?'sel':''}" onclick="ui.${key}=${i};render()">${fill(t,viewer)}</button>`;
     if(!c.revealed&&mine===undefined){
       if(duo()&&!c.spot){
         const o=partner(myCid);
-        h+=`<div class="label">Du – was nimmst du?</div>`+opts.map((t,i)=>mkOpt(t,i,'self',myCid)).join('');
-        h+=`<div class="label">Und was nimmt ${esc(o.name)}? Tipp!</div>`+(q.t==='l'
+        h+=`<div class="label">${q.yn?'Du?':'Du – was nimmst du?'}</div>`+ynWrap(opts.map((t,i)=>mkOpt(t,i,'self',myCid)).join(''));
+        h+=`<div class="label">${q.yn?'Und '+esc(o.name)+'? Tipp!':'Und was nimmt '+esc(o.name)+'? Tipp!'}</div>`+(q.t==='l'
           ?`<div style="display:flex;gap:10px">${['Die erste','Die zweite'].map((t,i)=>`<button class="opt ${ui.guess===i?'sel':''}" style="text-align:center" onclick="ui.guess=${i};render()">${t}</button>`).join('')}</div>`
-          :opts.map((t,i)=>mkOpt(t,i,'guess',o.cid)).join(''));
+          :ynWrap(opts.map((t,i)=>mkOpt(t,i,'guess',o.cid)).join('')));
         h+=`<button class="btn" ${ui.self!=null&&ui.guess!=null?'':'disabled'} onclick="act({k:'answer',v:{self:ui.self,guess:ui.guess}})">Geheim abschicken</button>`;
       } else if((q.t==='w'||c.spot)&&myCid!==c.target){
-        h+=`<div class="label">${c.spot&&q.t==='l'?'Was nimmt '+esc(pname(c.target))+'? So lautet die Frage für '+esc(pname(c.target))+':':'Was antwortet '+esc(pname(c.target))+'? Tipp!'}</div>`+opts.map((t,i)=>mkOpt(t,i,'guess',c.target)).join('');
+        h+=`<div class="label">${c.spot&&q.t==='l'?'Was nimmt '+esc(pname(c.target))+'? So lautet die Frage für '+esc(pname(c.target))+':':(q.yn?'Und '+esc(pname(c.target))+'? Ja oder Nein? Tipp!':'Was antwortet '+esc(pname(c.target))+'? Tipp!')}</div>`+ynWrap(opts.map((t,i)=>mkOpt(t,i,'guess',c.target)).join(''));
         h+=`<button class="btn" ${ui.guess!=null?'':'disabled'} onclick="act({k:'answer',v:{guess:ui.guess}})">Tipp abgeben</button>`;
       } else {
-        h+=`<div class="label">${q.t==='w'||c.spot?'Du bist im Rampenlicht. '+(q.t==='w'?'Was stimmt für dich?':'Was nimmst du?')+(duo()?' '+esc(partner(myCid).name)+' muss raten.':''):'Was nimmst du?'}</div>`+opts.map((t,i)=>mkOpt(t,i,'self',myCid)).join('');
+        h+=`<div class="label">${q.t==='w'||c.spot?'Du bist im Rampenlicht. '+(q.t==='w'?'Was stimmt für dich?':'Was nimmst du?')+(duo()?' '+esc(partner(myCid).name)+' muss raten.':''):'Was nimmst du?'}</div>`+ynWrap(opts.map((t,i)=>mkOpt(t,i,'self',myCid)).join(''));
         h+=`<button class="btn" ${ui.self!=null?'':'disabled'} onclick="act({k:'answer',v:{self:ui.self}})">Geheim abschicken</button>`;
       }
     } else if(!c.revealed){
