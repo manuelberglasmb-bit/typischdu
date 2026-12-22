@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="fragen.js?v=6"></script>
+<script src="fragen.js?v=7"></script>
 <style>
 :root{
   --bg:#1b1024; --bg2:#26172f; --card:#2f1d3a; --line:#4a3155;
@@ -120,18 +120,18 @@ input[type=text]:focus{border-color:var(--hot)}
    ============================================================ */
 
 const RELS=[
-  {id:'kennenlernen',name:'Kennenlernen',sub:'Date, neu, gespannt',duo:true},
-  {id:'bekannte',name:'Bekannte',sub:'Man kennt sich halb',duo:true},
-  {id:'freunde',name:'Freunde',sub:'Gute Freundschaft',duo:true},
-  {id:'beste',name:'Beste Freunde',sub:'Keine Geheimnisse',duo:true},
-  {id:'paar',name:'Paar',sub:'Ihr seid zusammen',duo:true},
-  {id:'plus',name:'Freundschaft+',sub:'Mehr als Freunde',duo:true},
+  {id:'kennenlernen',name:'Kennenlernen',sub:'Anständig, Schritt für Schritt tiefer',duo:true},
+  {id:'bekannte',name:'Bekannte',sub:'Man kennt sich, mit etwas Abstand',duo:true},
+  {id:'freunde',name:'Freunde',sub:'Momente, Macken, Pläne',duo:true},
+  {id:'beste',name:'Beste Freunde',sub:'Wie Bro-Abend und Ladys-Night, nur gemischt',duo:true},
+  {id:'paar',name:'Paar',sub:'Alltag, Streit, Lust, Zukunft',duo:true},
+  {id:'plus',name:'Freundschaft+',sub:'Lust, Vorlieben, Grenzen',duo:true},
   {id:'familie',name:'Familie',sub:'Ohne 18+-Fragen',duo:true},
   {id:'bros',name:'Bro-Abend',sub:'Nur Jungs',duo:true},
   {id:'ladys',name:'Ladys-Night',sub:'Nur Mädels',duo:true},
-  {id:'freunde',name:'Freundesgruppe',sub:'Die übliche Runde',grp:true},
-  {id:'beste',name:'Beste Freunde',sub:'Keine Geheimnisse',grp:true},
-  {id:'bekannte',name:'Gemischte Runde',sub:'Nicht alle kennen sich',grp:true},
+  {id:'freunde',name:'Freundesgruppe',sub:'Momente, Macken, Pläne',grp:true},
+  {id:'beste',name:'Beste Freunde',sub:'Wie Bro-Abend und Ladys-Night, nur gemischt',grp:true},
+  {id:'bekannte',name:'Gemischte Runde',sub:'Nicht alle kennen sich gut',grp:true},
   {id:'familie',name:'Familie',sub:'Ohne 18+-Fragen',grp:true},
   {id:'bros',name:'Bro-Abend',sub:'Nur Jungs',grp:true},
   {id:'ladys',name:'Ladys-Night',sub:'Nur Mädels',grp:true}
@@ -206,11 +206,11 @@ Q.forEach(q=>{
 const PROFILE={
   familie:{max:1,extra:2,extraOnly:['kennen','tiefe','lachen','alltag','wir'],boost:{lachen:2.5,alltag:1.5,kennen:1.3}},
   bekannte:{max:2,extra:0,boost:{lachen:1.5,kennen:1.5}},
-  kennenlernen:{max:4,extra:0,boost:{kennen:1.6,flirt:1.4,tiefe:1.2}},
-  freunde:{max:2,extra:2,extraOnly:['koerper','heiss','flirt'],boost:{lachen:1.4,peinlich:1.2}},
-  beste:{max:3,extra:0,boost:{peinlich:1.3,kennen:1.2,dunkel:1.1}},
-  paar:{max:4,extra:0,boost:{wir:1.4,tiefe:1.2}},
-  plus:{max:4,extra:0,boost:{flirt:1.3,heiss:1.3}},
+  kennenlernen:{max:3,extra:0,boost:{kennen:1.8,tiefe:1.4,flirt:1.2}},
+  freunde:{max:2,extra:2,extraOnly:['koerper','heiss','flirt'],boost:{peinlich:1.5,kennen:1.4,wir:1.4,lachen:1.2}},
+  beste:{max:4,extra:0,boost:{peinlich:1.3,dunkel:1.3,koerper:1.2,heiss:1.2}},
+  paar:{max:4,extra:0,boost:{wir:2,heiss:1.3,tiefe:1.2}},
+  plus:{max:4,extra:0,boost:{versaut:2.2,koerper:1.8,heiss:1.8,flirt:1.3,lachen:.5,alltag:.4,kennen:.6,wir:.12,tiefe:.4}},
   bros:{max:4,extra:0,boost:{lachen:1.3}},
   ladys:{max:4,extra:0,boost:{lachen:1.3}}
 };
@@ -277,7 +277,7 @@ function nextQuestion(){
   // Wer im Rampenlicht steht, bekommt Fragen zum eigenen Geschlecht; Abstimmungen und «Lieber» nur, wenn alle passen
   const gOk=q=>{const g=gOf(q);if(!g)return true;return (q.t==='b'||q.t==='l')?allG(g):tgtP.g===g};
   // Reine Frauen- bzw. Männerrunde bei Freunden/besten Freunden: Ladys- bzw. Bro-Fragen dürfen mit
-  const relOk=q=>q.r.includes(S.rel)||(['freunde','beste'].includes(S.rel)&&((allG('f')&&q.r.includes('ladys'))||(allG('m')&&q.r.includes('bros'))));
+  const relOk=q=>q.r.includes(S.rel)||(S.rel==='beste'&&(q.r.includes('ladys')||q.r.includes('bros')))||(S.rel==='freunde'&&((allG('f')&&q.r.includes('ladys'))||(allG('m')&&q.r.includes('bros'))));
   const heatOk=q=>q.h<=cap||(q.h===prof.max+1&&exLeft>0&&inR0>=4&&(!prof.extraOnly||prof.extraOnly.includes(q.c)));
   Object.keys(prof.boost||{}).forEach(r=>{if(w[r])w[r]*=prof.boost[r]});
   let pool=Q.filter(q=>!S.used.includes(q.id)&&relOk(q)&&gOk(q)&&w[q.c]&&rubricOk(q.c)
@@ -295,7 +295,7 @@ function nextQuestion(){
   // Bevorzugt Fragen, die auf diesem Gerät noch nie gespielt wurden
   {const fresh=pool.filter(q=>!MEM.seen.has(q.key));if(fresh.length)pool=fresh;}
   // Bro-Abend / Ladys-Night / Familie: meistens Fragen, die genau für diesen Modus geschrieben sind
-  {const SPEC={ladys:.65,bros:.65,familie:.4}[S.rel];if(SPEC&&Math.random()<SPEC){const sp=pool.filter(q=>q.r.length===1);if(sp.length)pool=sp}}
+  {const SPEC={ladys:.65,bros:.65,familie:.4,beste:.5,freunde:.45,paar:.55,plus:.6,kennenlernen:.45}[S.rel];if(SPEC&&Math.random()<SPEC){const sp=pool.filter(q=>S.rel==='plus'?(q.r.length===1||SPICY.includes(q.c)):q.r.length<=2);if(sp.length)pool=sp}}
   // Steigerung wie bei den «36 Fragen»: jede Runde beginnt leicht und wird tiefer
   const inR=S.done%ROUND, depth=inR<6?1:inR<13?2:3;
   {const p1=pool.filter(q=>q.d<=depth);if(p1.length)pool=p1;
