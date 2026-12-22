@@ -77,6 +77,8 @@ input[type=text]:focus{border-color:var(--hot)}
 .rel{font:inherit;text-align:left;padding:16px 14px;border-radius:16px;background:var(--bg2);border:1.5px solid var(--line);color:var(--text);cursor:pointer}
 .rel strong{display:block;font-size:18px}
 .rel span{font-size:13px;color:var(--mute)}
+.rel:disabled{opacity:.35;cursor:not-allowed}
+.back{display:block;margin:18px auto 0;background:none;border:0;color:var(--mute);font:inherit;font-size:15px;cursor:pointer;text-decoration:underline}
 .stat{font-size:40px;font-weight:800;text-align:center;margin:4px 0}
 .target{display:inline-block;background:var(--hot);color:#1b1024;border-radius:8px;padding:0 6px}
 .sizes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
@@ -328,7 +330,11 @@ function apply(cid,a){
   const isHost=cid===S.host;
   switch(a.k){
     case 'start': if(isHost&&S.phase==='lobby'&&S.players.length>=2)S.phase='rel'; break;
-    case 'rel': if(isHost&&S.phase==='rel'){S.rel=a.rel;S.phase='rubrics'} break;
+    case 'rel': if(isHost&&S.phase==='rel'&&relAllowed(a.rel)){S.rel=a.rel;S.phase='rubrics'} break;
+    case 'back': if(!isHost)break;
+      if(S.phase==='rubrics'){S.phase='rel';S.rel=null;S.picks={};S.ready={}}
+      else if(S.phase==='rel'&&!S.bot)S.phase='lobby';
+      break;
     case 'picks':
       S.picks[cid]=(a.picks||[]).filter(r=>RUBRICS.some(x=>x.id===r)&&rubricOk(r));
       S.ready[cid]=true;
@@ -746,7 +752,7 @@ function renderSetup(){
 
 function viewLobby(){
   const n=S.players.length, ready=role!=='host'||(mq&&mq.connected);
-  if(role!=='host')return waitRoom('Gleich geht\'s los',`Warte, bis alle da sind (${n} von ${S.size}).`,{empty:true});
+  if(role!=='host')return waitRoom('Gleich geht\'s los',`Warte, bis alle da sind (${n} von ${S.size}).`,{empty:true})+backHome();
   return `<h2>Lade deine Leute ein</h2>
     <p class="mute">QR-Code scannen lassen oder den Code durchgeben.</p>
     <div class="card" style="text-align:center">
@@ -757,7 +763,8 @@ function viewLobby(){
     </div>
     <div class="label" style="text-align:center">${n} von ${S.size} da</div>
     ${people({empty:true})}
-    ${S.size>2&&n>=3&&n<S.size?`<button class="btn ghost" onclick="act({k:'start'})">Nicht warten, mit ${n} starten</button>`:''}`;
+    ${n>=S.size?`<button class="btn" onclick="act({k:'start'})">Alle da, weiter</button>`:S.size>2&&n>=3?`<button class="btn ghost" onclick="act({k:'start'})">Nicht warten, mit ${n} starten</button>`:''}
+    ${backHome()}`;
 }
 function share(){
   const u=joinUrl();
@@ -781,15 +788,19 @@ function waitRoom(title,sub,opts={}){
 }
 setInterval(()=>{const el=document.querySelector('.teaser');if(el){ui.tease++;el.textContent='«'+TEASERS[ui.tease%TEASERS.length]+'»';el.style.animation='none';void el.offsetWidth;el.style.animation=''}},4500);
 
+const relAllowed=id=>!(id==='ladys'&&S.players.some(p=>p.g==='m'))&&!(id==='bros'&&S.players.some(p=>p.g==='f'));
+const backHome=()=>`<button class="back" onclick="if(confirm('Spiel wirklich verlassen?'))location.href=location.pathname">Spiel verlassen</button>`;
 function viewRel(){
   if(role!=='host')return waitRoom('Gleich geht\'s los',`<span class="dots">${esc(hostName())} wählt gerade, wie ihr zueinander steht</span>`,{pulse:S.host});
   const list=RELS.filter(r=>duo()?r.duo:r.grp);
   return `<h2>Wie steht ihr zueinander?</h2>
     <p class="mute">Das bestimmt, welche Fragen überhaupt möglich sind.</p>
-    <div class="rels">${list.map(r=>`<button class="rel" onclick="act({k:'rel',rel:'${r.id}'})"><strong>${r.name}</strong><span>${r.sub}</span></button>`).join('')}</div>`;
+    <div class="rels">${list.map(r=>{const ok=relAllowed(r.id);return `<button class="rel" ${ok?'':'disabled'} onclick="act({k:'rel',rel:'${r.id}'})"><strong>${r.name}</strong><span>${ok?r.sub:(r.id==='ladys'?'Nur wenn alle Frauen sind':'Nur wenn alle Männer sind')}</span></button>`}).join('')}</div>
+    ${S.bot?backHome():`<button class="back" onclick="act({k:'back'})">← Zurück zur Lobby</button>`}`;
 }
 
 function viewRubrics(editing){
+  if(S.rel!==ui.picksRel){ui.picks=null;ui.picksRel=S.rel}
   if(!ui.picks)ui.picks=(S.picks[myCid]||[]).slice();
   const groups=['Leicht','Persönlich','18+'].filter(g=>RUBRICS.some(r=>r.group===g&&rubricOk(r.id)));
   return `<h2>${editing?'Deine Rubriken anpassen':'Was willst du heute?'}</h2>
@@ -797,13 +808,13 @@ function viewRubrics(editing){
     ${groups.map(g=>`<div class="group"><h3>${g}</h3><div class="chips">${RUBRICS.filter(r=>r.group===g&&rubricOk(r.id)).map(r=>
       `<button class="chip ${r.spicy?'spicy':''} ${ui.picks.includes(r.id)?'on':''}" onclick="togglePick('${r.id}')">${r.name}</button>`).join('')}</div></div>`).join('')}
     <button class="btn" ${ui.picks.length?'':'disabled'} onclick="sendPicks()">${editing?'Speichern':'Fertig, geheim abschicken'}</button>
-    ${editing?'<button class="btn ghost" onclick="ui.editing=false;ui.picks=null;render()">Abbrechen</button>':''}`;
+    ${editing?'<button class="btn ghost" onclick="ui.editing=false;ui.picks=null;render()">Abbrechen</button>':(role==='host'?'<button class="back" onclick="act({k:\'back\'})">← Zurück zur Beziehung</button>':'')}`;
 }
 function togglePick(id){const i=ui.picks.indexOf(id);i>=0?ui.picks.splice(i,1):ui.picks.push(id);render()}
 function sendPicks(){act({k:'picks',picks:ui.picks.slice()});ui.picks=null;ui.editing=false;render()}
 function viewWaitPicks(){
   const open=S.players.filter(p=>!S.ready[p.cid]).length;
-  return waitRoom('Abgeschickt.',`Deine Auswahl bleibt geheim. <span class="dots">Noch ${open} am Wählen</span>`,{done:p=>!!S.ready[p.cid]});
+  return waitRoom('Abgeschickt.',`Deine Auswahl bleibt geheim. <span class="dots">Noch ${open} am Wählen</span>`,{done:p=>!!S.ready[p.cid]})+(role==='host'?'<button class="back" onclick="act({k:\'back\'})">← Zurück zur Beziehung</button>':'');
 }
 
 function viewPlay(){
