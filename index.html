@@ -44,6 +44,22 @@ input[type=text]:focus{border-color:var(--hot)}
 .or{text-align:center;color:var(--mute);font-size:13px;margin:-2px 0}
 .label{font-size:14px;font-weight:700;margin:16px 0 2px;color:var(--gold)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.spotwait{position:relative;height:230px;margin:6px 0 10px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:20px;background:radial-gradient(ellipse at 50% 120%,rgba(255,90,95,.18),transparent 65%)}
+.spotwait .beam{position:absolute;top:-40px;left:50%;width:220px;height:300px;margin-left:-110px;background:conic-gradient(from 160deg at 50% 0%,transparent 0deg,rgba(255,209,102,.28) 20deg,transparent 40deg);transform-origin:50% 0;animation:sweep 4s ease-in-out infinite;filter:blur(2px)}
+.spotwait .beam.b2{animation-delay:-2s;opacity:.6}
+@keyframes sweep{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+.spotwait .star{position:relative;width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:800;color:#1b1024;background:linear-gradient(135deg,var(--gold),var(--hot2));box-shadow:0 0 0 0 rgba(255,209,102,.6);animation:glow 2s ease-out infinite}
+@keyframes glow{0%{box-shadow:0 0 0 0 rgba(255,209,102,.55)}70%{box-shadow:0 0 0 26px rgba(255,209,102,0)}100%{box-shadow:0 0 0 0 rgba(255,209,102,0)}}
+.spotwait .ring{position:absolute;width:150px;height:150px;border-radius:50%;border:2px dashed rgba(255,154,107,.45);animation:spin 12s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spotwait .spark{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--gold);opacity:0;animation:spark 3s ease-in infinite}
+@keyframes spark{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(-110px) scale(1.2)}}
+.spotwait .cap{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:16px}
+.typing{display:inline-flex;gap:5px;margin-left:6px;vertical-align:middle}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--hot2);animation:tdot 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes tdot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-5px)}}
+@media (prefers-reduced-motion:reduce){.spotwait *{animation:none!important}}
 .zpool{min-height:52px;padding:10px;border:1.5px dashed var(--line);border-radius:16px;display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
 .zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}
 .zone{min-height:90px;padding:10px;border-radius:16px;background:var(--bg2);border:1.5px solid var(--line);display:flex;flex-direction:column;gap:6px}
@@ -856,6 +872,14 @@ document.addEventListener('pointerup',e=>{
 });
 document.addEventListener('pointercancel',()=>{if(zDrag&&zDrag.g)zDrag.g.remove();zDrag=null;render()});
 
+// Schöne Wartescene, solange alle auf die Person im Rampenlicht warten
+function spotWait(cid,verb){
+  const nm=pname(cid)||'?', ini=esc([...nm][0].toUpperCase());
+  const sparks=[12,26,40,58,72,86].map((x,i)=>`<span class="spark" style="left:${x}%;bottom:${30+(i%3)*12}px;animation-delay:${(i*0.5).toFixed(1)}s"></span>`).join('');
+  return `<div class="spotwait"><div class="beam"></div><div class="beam b2"></div><div class="ring"></div>${sparks}
+    <div class="star">${ini}</div>
+    <div class="cap"><b>${esc(nm)}</b> ${verb}<span class="typing"><i></i><i></i><i></i></span></div></div>`;
+}
 function viewRel(){
   if(role!=='host')return waitRoom('Gleich geht\'s los',`<span class="dots">${esc(hostName())} wählt gerade, wie ihr zueinander steht</span>`,{pulse:S.host});
   const list=RELS.filter(r=>duo()?r.duo:r.grp);
@@ -903,7 +927,7 @@ function viewPlay(){
 
   const mine=c.ans[myCid];
   const doneList=()=>c.revealed?'':people({done:p=>c.ans[p.cid]!==undefined});
-  const waitMsg=()=>{const open=S.players.filter(p=>c.ans[p.cid]===undefined);return `<div class="waiting"><span class="dots">${open.length===1?esc(open[0].name)+' überlegt noch':'Noch '+open.length+' am Überlegen'}</span></div>`+doneList()};
+  const waitMsg=()=>{const open=S.players.filter(p=>c.ans[p.cid]===undefined);if(open.length===1&&open[0].cid===c.target&&c.target!==myCid)return spotWait(c.target,'ist im Rampenlicht und überlegt')+doneList();return `<div class="waiting"><span class="dots">${open.length===1?esc(open[0].name)+' überlegt noch':'Noch '+open.length+' am Überlegen'}</span></div>`+doneList()};
 
   if(q.t==='l'||q.t==='w'){
     const opts=q.t==='l'?[q.a,q.b]:q.o;
@@ -975,7 +999,7 @@ function viewPlay(){
           <textarea id="ft" maxlength="400" rows="4" placeholder="Deine Antwort, gern 1–3 Sätze …" oninput="ui.text=this.value;document.getElementById('ftb').disabled=!this.value.trim()" style="width:100%;font:inherit;font-size:18px;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg2);color:var(--text);resize:none">${esc(ui.text||'')}</textarea>
           <button class="btn" id="ftb" ${ui.text&&ui.text.trim()?'':'disabled'} onclick="act({k:'answer',v:String(ui.text).slice(0,400)});ui.text=''">Antwort senden</button>`;
       } else if(c.target!==BOT&&c.ans[c.target]===undefined){
-        h+=`<div class="waiting"><span class="dots">${tn} schreibt die Antwort</span></div>`;
+        h+=spotWait(c.target,'schreibt gerade');
       } else {
         const said=c.ans[c.target];
         h+=c.target===BOT?`<div class="card"><div class="small mute">Bot 🤖 antwortet:</div><div class="qtext" style="font-size:20px">«${esc(BOT_TEXT[c.n%BOT_TEXT.length])}»</div></div>`:`<div class="card"><div class="small mute">${tn} antwortet:</div><div class="qtext" style="font-size:20px">«${esc(String(said))}»</div></div>`;
