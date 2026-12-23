@@ -153,6 +153,54 @@ input[type=text]:focus{border-color:var(--hot)}
 .title b{display:block;font-size:17px}
 .title span{font-size:13px;color:var(--mute)}
 .teaser{font-size:20px;font-weight:700;line-height:1.25;margin:6px 0;min-height:50px;animation:pop .5s ease}
+
+/* ===== Design 2.0 ===== */
+body::before,body::after{content:"";position:fixed;z-index:-1;width:70vmax;height:70vmax;border-radius:50%;filter:blur(90px);opacity:.35;pointer-events:none}
+body::before{background:radial-gradient(circle,#ff5a5f 0%,transparent 60%);top:-30vmax;left:-25vmax;animation:drift1 22s ease-in-out infinite alternate}
+body::after{background:radial-gradient(circle,#7b3fe4 0%,transparent 60%);bottom:-35vmax;right:-30vmax;animation:drift2 26s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(18vmax,22vmax) scale(1.15)}}
+@keyframes drift2{to{transform:translate(-20vmax,-16vmax) scale(1.1)}}
+h1{font-size:64px;letter-spacing:-2.5px}
+h1 em{background:linear-gradient(90deg,var(--hot),var(--hot2),var(--gold),var(--hot));background-size:300% 100%;animation:shine 6s linear infinite;-webkit-background-clip:text;background-clip:text}
+@keyframes shine{to{background-position:300% 0}}
+.hero{position:relative;padding:18px 0 6px}
+.hero .orbs{position:absolute;inset:0;pointer-events:none}
+.hero .orbs span{position:absolute;font-size:26px;opacity:.85;animation:float 6s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-12px) rotate(6deg)}}
+.facts{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 6px}
+.facts span{font-size:13px;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.btn{transition:transform .12s ease,box-shadow .2s ease;box-shadow:0 10px 28px -10px rgba(255,90,95,.65)}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn.ghost{box-shadow:none}
+.card{background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02)) ,var(--card);backdrop-filter:blur(6px)}
+.opt{transition:transform .12s ease,border-color .2s,background .2s}
+.opt:active{transform:scale(.98)}
+.opt.sel{box-shadow:0 0 0 3px rgba(255,90,95,.25)}
+.chip{transition:transform .12s}.chip:active{transform:scale(.95)}
+.qcard{--acc:var(--hot2);overflow:hidden;border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
+.qcard::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:var(--acc)}
+.qcard .qtype{color:var(--acc)}
+.qcard .qemo{position:absolute;right:-6px;top:-10px;font-size:84px;opacity:.13;transform:rotate(12deg);pointer-events:none}
+.qcard.spicy{box-shadow:0 0 40px -8px color-mix(in srgb,var(--acc) 70%,transparent);animation:heat 3s ease-in-out infinite}
+@keyframes heat{50%{box-shadow:0 0 60px -6px color-mix(in srgb,var(--acc) 85%,transparent)}}
+.qcard.enter{animation:cardIn .55s cubic-bezier(.2,.9,.25,1.25)}
+.qcard.spicy.enter{animation:cardIn .55s cubic-bezier(.2,.9,.25,1.25),heat 3s ease-in-out .55s infinite}
+@keyframes cardIn{from{opacity:0;transform:translateY(24px) scale(.94) rotate(-1.5deg)}to{opacity:1;transform:none}}
+.finale{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;background:var(--gold);color:#1b1024;font-size:11px;font-weight:800;letter-spacing:1px;animation:glow 2s infinite}
+.streak{display:inline-block;margin-left:6px;color:var(--gold);font-weight:800;animation:pop .4s}
+.gain{font-size:26px}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.confetti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;opacity:.95;animation:fall 1.8s cubic-bezier(.3,.6,.5,1) forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.2}}
+.podium{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end;gap:10px;margin:18px 0 6px;text-align:center}
+.podium .col{display:flex;flex-direction:column;align-items:center;gap:6px}
+.podium .blk{width:100%;border-radius:16px 16px 6px 6px;display:flex;align-items:flex-start;justify-content:center;padding-top:10px;font-weight:800;font-size:22px;color:#1b1024;animation:rise .9s cubic-bezier(.2,.9,.25,1.1) both}
+.podium .p1 .blk{height:130px;background:linear-gradient(180deg,var(--gold),#e0a93a);animation-delay:.5s}
+.podium .p2 .blk{height:95px;background:linear-gradient(180deg,#e8e3f0,#a99fb8);animation-delay:.25s}
+.podium .p3 .blk{height:70px;background:linear-gradient(180deg,#f0a26b,#b86b3c)}
+@keyframes rise{from{transform:scaleY(0);transform-origin:bottom}to{transform:scaleY(1);transform-origin:bottom}}
+.podium .nm{font-weight:700;font-size:15px}.podium .pt{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){body::before,body::after,.qcard,.qcard.enter,h1 em,.hero .orbs span,.confetti{animation:none!important}.confetti{display:none}}
 </style>
 </head>
 <body>
@@ -197,6 +245,15 @@ const RUBRICS=[
   {id:'versaut',name:'Kein Limit',group:'18+',spicy:true}
 ];
 const SPICY=RUBRICS.filter(r=>r.spicy).map(r=>r.id);
+const RSTYLE={lachen:['😂','#ffd166'],alltag:['☕','#7dd3fc'],kennen:['👋','#5ee0b0'],tiefe:['🌊','#a78bfa'],moral:['⚖️','#fbbf24'],peinlich:['🙈','#fb7185'],wir:['💞','#f472b6'],
+  flirt:['✨','#ff7ab6'],dunkel:['🖤','#b07cff'],heiss:['🔥','#ff5a5f'],koerper:['🍑','#ff7a45'],versaut:['🌶️','#ff2e63']};
+const isFinale=()=>S&&S.round===S.rounds&&(S.done%ROUND)>=ROUND-3;
+function qcardOpen(c,q){const st=RSTYLE[q.c]||['❓','#ff9a6b'];const enter=ui.animN!==c.n?' enter':'';
+  return `<div class="card qcard${SPICY.includes(q.c)?' spicy':''}${enter}" style="--acc:${st[1]}"><span class="qemo">${st[0]}</span>`}
+function confetti(n=60){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const box=document.createElement('div');box.className='confetti';
+  const cols=['#ff5a5f','#ff9a6b','#ffd166','#5ee0b0','#a78bfa','#f472b6'];
+  for(let i=0;i<n;i++){const e=document.createElement('i');e.style.left=Math.random()*100+'%';e.style.background=cols[i%cols.length];e.style.animationDelay=(Math.random()*.5)+'s';e.style.animationDuration=(1.4+Math.random()*1.2)+'s';e.style.transform=`rotate(${Math.random()*360}deg)`;box.appendChild(e)}
+  document.body.appendChild(box);setTimeout(()=>box.remove(),3200)}
 
 /* ============================================================
    FRAGEN
@@ -373,6 +430,11 @@ function nextQuestion(){
 }
 
 /* ---------- Aktionen (führt nur der Host aus) ---------- */
+function finishGain(c,g){
+  if(isFinale())Object.keys(g).forEach(id=>g[id]*=2);
+  c.gain=g;Object.keys(g).forEach(id=>{if(g[id])S.pts[id]=(S.pts[id]||0)+g[id]});
+  S.streak=S.streak||{};S.players.forEach(p=>{S.streak[p.cid]=g[p.cid]>0?(S.streak[p.cid]||0)+1:0});
+}
 function apply(cid,a){
   if(!S)return;
   const isHost=cid===leaderCid();
@@ -443,7 +505,7 @@ function apply(cid,a){
           others(c.target).forEach(p=>{const gs=c.ans[p.cid]||[];let k=0;for(let i=0;i<N;i++)if(sol.includes(i)===gs.includes(i))k++;
             S.tries[p.cid]=(S.tries[p.cid]||0)+1;if(k===N)S.hits[p.cid]=(S.hits[p.cid]||0)+1;add(p.cid,k===N?3:k===N-1?2:k===N-2?1:0)});
         }
-        c.gain=g; Object.keys(g).forEach(id=>{if(g[id])S.pts[id]=(S.pts[id]||0)+g[id]});
+        finishGain(c,g);
       }
       break;}
     case 'vote2':{   // Freitext: beste Antwort küren (Gruppe) bzw. Sterne (Duo)
@@ -454,7 +516,7 @@ function apply(cid,a){
         c.revealed=true;const g={};
         if(duo())S.players.forEach(p=>{const author=partner(p.cid).cid;g[author]=(g[author]||0)+Math.max(0,c.v2[p.cid]-2)});
         else S.players.forEach(p=>{const au=c.v2[p.cid];g[au]=(g[au]||0)+1});
-        c.gain=g;Object.keys(g).forEach(id=>{if(g[id])S.pts[id]=(S.pts[id]||0)+g[id]});
+        finishGain(c,g);
       }
       break;}
     case 'joker':
@@ -722,10 +784,17 @@ function render(){
   else if(ph==='break')h+=viewBreak();
   else if(ph==='end')h+=viewEnd();
   $app.innerHTML=h;
+  afterRender();
   scheduleBot();
   requestAnimationFrame(()=>document.querySelectorAll('.bar i[data-w]').forEach(el=>{setTimeout(()=>el.style.width=el.dataset.w+'%',60)}));
   const qrEl=document.getElementById('qr');
   if(qrEl&&ONLINE&&window.qrcode){const qr=qrcode(0,'M');qr.addData(joinUrl());qr.make();qrEl.innerHTML=qr.createSvgTag({cellSize:4,margin:0,scalable:true})}
+}
+function afterRender(){
+  if(!S||!S.cur){if(S&&S.phase==='end'&&ui.endConf!==S.code+S.done){ui.endConf=S.code+S.done;confetti(120)}return}
+  const c=S.cur;ui.animN=c.n;
+  if(c.revealed&&ui.confN!==c.n){ui.confN=c.n;const g=(c.gain||{})[myCid]||0;
+    if(g>0){confetti(g>=3?90:45);try{navigator.vibrate&&navigator.vibrate(g>=3?[30,40,30]:30)}catch(e){}}}
 }
 function topBar(){
   if(!S)return `<div class="top"><span><b style="color:var(--text)">Typisch Du</b></span></div>`;
@@ -738,8 +807,10 @@ const joinUrl=()=>location.origin+location.pathname+'?join='+(S?S.code:code);
 function renderStart(){
   const jc=(new URLSearchParams(location.search).get('join')||'').toUpperCase();
   $app.innerHTML=`
-    <h1>Typisch<br><em>Du.</em></h1>
+    <div class="hero"><div class="orbs"><span style="right:6%;top:6px">🔥</span><span style="right:26%;top:52px;animation-delay:-2s">💬</span><span style="right:2%;top:96px;animation-delay:-4s">🙈</span></div>
+    <h1>Typisch<br><em>Du.</em></h1></div>
     <p class="mute">Das Fragenspiel für zwei oder die ganze Runde. Jeder spielt am eigenen Handy, jeder wählt geheim, was er will. Und manchmal wollten die anderen mehr als du.</p>
+    <div class="facts"><span>${Q.length.toLocaleString('de-CH')} Fragen</span><span>9 Beziehungen</span><span>2 bis 8 Spieler</span><span>📺 TV-Modus</span></div>
     <div class="label">Dein Name</div>
     <input type="text" id="nm" maxlength="20" placeholder="z.B. Manuel" value="${esc(myName)}" autocomplete="off">
     <div class="label">Ich bin</div>
@@ -928,7 +999,7 @@ function renderTV(){
     else{
       const inR=S.done%ROUND+1;
       main=`<div class="prog"><div class="row2"><span>${S.rounds>1?'Runde '+S.round+' von '+S.rounds+' · ':''}Frage <b>${inR}</b> von ${ROUND}</span></div><div class="track"><i style="width:${(inR-1)/ROUND*100}%"></i></div></div>`;
-      main+=`<div class="card qcard"><div class="qtype">${q.yn?'Ja oder Nein':TYPE_LABEL[q.t]} · ${esc(rub.name)}</div>`;
+      main+=qcardOpen(c,q)+`<div class="qtype">${q.yn?'Ja oder Nein':TYPE_LABEL[q.t]} · ${esc(rub.name)}${isFinale()?'<span class="finale">FINALE · ×2</span>':''}</div>`;
       main+=q.t==='l'?`<div class="qtext">${fill(q.a,null)}<br><span class="mute" style="font-size:.6em">oder</span><br>${fill(q.b,null)}</div>`:`<div class="qtext">${fill(q.q,null)}</div>`;
       main+=`</div>`;
       if(c.stage==='vote'){
@@ -943,6 +1014,7 @@ function renderTV(){
   } else if(ph==='break'){h+=viewBreak()}
   else if(ph==='end'){h+=viewEnd()}
   $app.innerHTML=h;
+  if(S&&S.cur)ui.animN=S.cur.n;
   requestAnimationFrame(()=>document.querySelectorAll('.bar i[data-w]').forEach(el=>{setTimeout(()=>el.style.width=el.dataset.w+'%',60)}));
   const qrEl=document.getElementById('qr');
   if(qrEl&&ONLINE&&window.qrcode){const qr=qrcode(0,'M');qr.addData(joinUrl());qr.make();qrEl.innerHTML=qr.createSvgTag({cellSize:6,margin:0,scalable:true})}
@@ -982,13 +1054,14 @@ function viewPlay(){
   const inR=S.done%ROUND+1, myPts=S.pts[myCid]||0;
   const rank=1+S.players.filter(p=>(S.pts[p.cid]||0)>myPts).length;
   const w8=weights(), spicyOn=SPICY.some(r=>w8[r])&&S.rel!=='familie', toSpicy=SPICY_FROM-c.n;
-  let h=`<div class="prog"><div class="row2"><span>${S.rounds>1?'Runde '+S.round+' von '+S.rounds+' · ':''}Frage <b>${inR}</b> von ${ROUND}</span>${S.tv&&role==='host'?'':`<span><b>${myPts}</b> Punkte · Platz ${rank}</span>`}</div>
+  let h=`<div class="prog"><div class="row2"><span>${S.rounds>1?'Runde '+S.round+' von '+S.rounds+' · ':''}Frage <b>${inR}</b> von ${ROUND}</span>${S.tv&&role==='host'?'':`<span><b>${myPts}</b> Punkte · Platz ${rank}${(S.streak||{})[myCid]>=2?'<span class="streak">🔥'+S.streak[myCid]+'</span>':''}</span>`}</div>
     <div class="track"><i style="width:${(inR-1)/ROUND*100}%"></i></div>
     ${spicyOn&&toSpicy>0&&toSpicy<=4?`<div class="small" style="margin-top:6px;color:var(--hot2)">🔥 18+ in ${toSpicy} ${toSpicy===1?'Frage':'Fragen'}</div>`:''}</div>`;
+  if(isFinale()&&S.done%ROUND===ROUND-3&&!c.revealed)h+=`<div class="announce">🏁 Finale! Die letzten drei Fragen zählen doppelt.</div>`;
   if(S.jokerBy&&S.jokerBy.n<c.n)h+=`<div class="announce">🃏 ${esc(S.jokerBy.name)} hat einen Joker gezogen. Neue Frage!</div>`;
   if(c.announce)h+=`<div class="announce">🔥 Ab jetzt wird's spicy. ${duo()?(c.wanted>1?'Ihr wolltet das beide.':'Einer von euch wollte das …'):c.wanted+' von '+n+' wollten das. Wer wohl?'}</div>`;
   const spot=c.spot||(!duo()&&(q.t==='l'||q.t==='w'))||['s','k','m'].includes(q.t)||(q.t==='f'&&q.qs);
-  h+=`<div class="card qcard"><div class="qtype">${memoMode(c)?'Sprachmemo':q.yn?'Ja oder Nein':TYPE_LABEL[q.t]} · ${esc(rub.name)}</div>`;
+  h+=qcardOpen(c,q)+`<div class="qtype">${memoMode(c)?'Sprachmemo':q.yn?'Ja oder Nein':TYPE_LABEL[q.t]} · ${esc(rub.name)}${isFinale()?'<span class="finale">FINALE · ×2</span>':''}</div>`;
   if(spot)h+=`<div class="small" style="margin-top:6px">Im Rampenlicht: <span class="target">${esc(pname(c.target))}</span></div>`;
   h+=q.t==='l'?`<div class="qtext">Lieber …</div>`:`<div class="qtext">${fill(q.qs&&(myCid===c.target||(q.yn&&duo()&&!c.spot))?q.qs:q.q,myCid)}</div>`;
   h+=`<div class="wanted">Frage ${c.n} · ${duo()?(c.wanted>1?'von euch beiden gewünscht':'von einem von euch gewünscht'):'von '+c.wanted+' von '+n+' gewünscht'}</div></div>`;
@@ -1225,6 +1298,8 @@ function viewEnd(){
     const both=Math.round((pct(S.players[0])+pct(S.players[1]))/2);
     h+=`<div class="card" style="text-align:center"><div class="small mute">So gut kennt ihr euch</div><div class="stat">${both}%</div><div class="small mute">${S.players.map(p=>esc(p.name)+': '+pct(p)+'%').join(' · ')}</div></div>`;
   }
+  if(sorted.length>=3){const pod=(p,k)=>`<div class="col p${k}"><div class="av" style="background:${colorOf(p.cid)}">${esc((p.name||'?').charAt(0).toUpperCase())}</div><div class="nm">${esc(p.name)}</div><div class="pt">${S.pts[p.cid]||0} Punkte</div><div class="blk">${k}</div></div>`;
+    h+=`<div class="podium">${pod(sorted[1],2)}${pod(sorted[0],1)}${pod(sorted[2],3)}</div>`}
   h+=board()+titles();
   if(amLead())h+=`<button class="btn" onclick="act({k:'more'})">Noch eine Runde</button>`;
   else h+=`<div class="waiting">${esc(hostName())} entscheidet, ob ihr weiterspielt.</div>`;
