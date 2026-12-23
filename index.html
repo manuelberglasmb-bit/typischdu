@@ -322,7 +322,9 @@ const PROFILE={
 // Jede Runde öffnet sich langsam: Fragen 1–4 max. frech, 5–9 persönlich, 10–14 leicht sexuell, ab 15 alles Erlaubte
 const heatRamp=inR=>inR<4?1:inR<9?2:inR<14?3:4;
 
-const TYPE_LABEL={z:'Zuordnen',l:'Lieber …?',w:'Tipp',b:'Live-Abstimmung',r:'Erzählen',f:'Freitext',s:'Sortieren',k:'Skala',m:'Markieren'};
+const TYPE_LABEL={z:'🧩 Zuordnen',l:'⚖️ Lieber …?',w:'🎯 Tipp',b:'📊 Live-Abstimmung',r:'💬 Erzählen',f:'✍️ Freitext',s:'🔢 Sortieren',k:'🎚️ Skala',m:'✅ Markieren'};
+const YN_LABEL='👍👎 Ja oder Nein';
+const REL_EMO={kennenlernen:'🌱',bekannte:'🤝',freunde:'🍻',beste:'🫶',paar:'💑',plus:'🔥',familie:'🏡',bros:'🍺',ladys:'💅'};
 const JOKER_EVERY=7, SPICY_FROM=8, ROUND=20;
 const TEASERS=['Du weisst, wie viele Jahre du noch hast, oder wie du einmal stirbst?','Wer von euch würde für die Karriere eine Freundschaft opfern?','Welche Lüge über dich hält sich bis heute?','Wo bist du moralisch flexibler, als du zugibst?','Wer von euch trägt am meisten mit sich herum?','Eine Million Franken, aber man hält dich danach für käuflich?'];
 
@@ -689,6 +691,9 @@ function onHostData(m){
     const name=String(m.name||'').slice(0,20).trim()||'Gast';
     let p=S.players.find(p=>p.cid===m.cid);
     if(!p){
+      // Wer das Spiel verlassen hat (Tab zu), kommt mit gleichem Namen wieder rein
+      const old=S.phase!=='lobby'&&S.players.find(x=>x.name.toLowerCase()===name.toLowerCase()&&x.cid!==S.host);
+      if(old){const txt=JSON.stringify(S).split(old.cid).join(m.cid);const ns=JSON.parse(txt);Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,ns);broadcast();render();return}
       if(S.players.length>=S.size||S.phase!=='lobby'){broadcast();return}
       p={cid:m.cid,name};S.players.push(p);
       if(S.players.length>=S.size)S.phase='rel';      // alle da: los geht's
@@ -705,6 +710,7 @@ function broadcast(){
   mq.publish(T()+'/state',JSON.stringify({t:'state',s:S}),{qos:1,retain:true});
 }
 function join(c){
+  try{localStorage.setItem('td_resume',JSON.stringify({kind:'guest',code:c.toUpperCase(),t:Date.now()}))}catch(e){}
   role='guest';code=c.toUpperCase();S=null;ui.screen='game';ui.err='';ui.conn='connecting';render();
   mqConnect(()=>{
     mq.subscribe(T()+'/state',{qos:1});mq.subscribe(T()+'/audio',{qos:1});
@@ -717,10 +723,13 @@ function onGuestState(m){
   if(!m||m.t!=='state'||!m.s)return;
   if(!S&&Date.now()-(m.s.ts||0)>90000)return;            // alter Spielstand von früher
   const inGame=m.s.players.some(p=>p.cid===myCid);
-  if(!inGame&&(m.s.players.length>=m.s.size||m.s.phase!=='lobby')){ui.err='Dieses Spiel ist schon voll oder hat bereits begonnen.';S=null;render();return}
+  if(!inGame&&(m.s.players.length>=m.s.size||m.s.phase!=='lobby')){
+    if(m.s.phase!=='lobby'&&m.s.players.some(p=>p.name.toLowerCase()===myName.toLowerCase())){ui.err='';ui.conn='rejoin';S=null;render();return}
+    ui.err='Dieses Spiel ist schon voll oder hat bereits begonnen.';S=null;render();return}
   S=m.s;if(inGame){ui.err='';clearTimeout(foundTimer)}render();
 }
 function act(a){
+  if(['answer','vote2','picks','rel'].includes(a.k))sfx('tap');
   if(role==='host'){apply(myCid,a);broadcast();render()}
   else if(mq&&mq.connected){mq.publish(T()+'/up',JSON.stringify({t:'act',cid:myCid,a}),{qos:1})}
   else{ui.conn='lost';render()}
@@ -767,7 +776,7 @@ function render(){
   if(ui.screen==='stats')return renderStats();
   if(!S){
     $app.innerHTML=topBar()+(ui.err?`<div class="banner">${esc(ui.err)}</div><button class="btn ghost" onclick="location.href=location.pathname">Zurück zum Start</button>`
-      :`<div class="waiting"><span class="dots">Verbinde mit Spiel ${esc(code)}</span></div><p class="small mute" style="text-align:center">Das kann ein paar Sekunden dauern.</p>`);
+      :`<div class="waiting"><span class="dots">${ui.conn==='rejoin'?'Du wirst wieder ins Spiel geholt':'Verbinde mit Spiel '+esc(code)}</span></div><p class="small mute" style="text-align:center">Das kann ein paar Sekunden dauern.</p>`);
     return;
   }
   document.body.classList.toggle('tvmode',!!(S.tv&&role==='host'));
@@ -790,16 +799,50 @@ function render(){
   const qrEl=document.getElementById('qr');
   if(qrEl&&ONLINE&&window.qrcode){const qr=qrcode(0,'M');qr.addData(joinUrl());qr.make();qrEl.innerHTML=qr.createSvgTag({cellSize:4,margin:0,scalable:true})}
 }
+/* ---------- Dezente Sounds (Web Audio, keine Dateien) ---------- */
+let SND_ON=store('td_snd')!=='0', actx=null;
+/* ---------- Spiel fortsetzen nach Neuladen ---------- */
+function saveResume(){
+  try{
+    if(!S||S.bot)return;
+    if(role==='host'){if(S.phase==='end'){localStorage.removeItem('td_resume');return}
+      localStorage.setItem('td_resume',JSON.stringify({kind:'host',code,cid:myCid,t:Date.now(),S}))}
+    else if(role==='guest'&&S.players.some(p=>p.cid===myCid)){if(S.phase==='end'){localStorage.removeItem('td_resume');return}
+      localStorage.setItem('td_resume',JSON.stringify({kind:'guest',code,t:Date.now(),n:S.players.length,done:S.done}))}
+  }catch(e){}
+}
+function getResume(){try{const r=JSON.parse(localStorage.getItem('td_resume')||'null');if(r&&Date.now()-r.t<6*3600e3)return r}catch(e){}return null}
+function resumeGame(){
+  const r=getResume();if(!r)return;
+  if(r.kind==='guest')return join(r.code);
+  let txt=JSON.stringify(r.S);if(r.cid&&r.cid!==myCid)txt=txt.split(r.cid).join(myCid);
+  S=JSON.parse(txt);S.host=myCid;role='host';code=r.code;ui.screen='game';ui.err='';render();
+  mqConnect(()=>{mq.subscribe(T()+'/up',{qos:1});mq.subscribe(T()+'/audio',{qos:1});broadcast()});
+  clearInterval(beatTimer);beatTimer=setInterval(()=>broadcast(),15000);
+}
+function sndBtn(){return `<button class="link" style="margin-left:8px;font-size:18px;text-decoration:none" title="Ton an/aus" onclick="SND_ON=!SND_ON;store('td_snd',SND_ON?'1':'0');if(SND_ON)sfx('tap');render()">${SND_ON?'🔊':'🔇'}</button>`}
+document.addEventListener('pointerdown',()=>{try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}},{passive:true});
+function tone(f,t0,d,vol,type){const o=actx.createOscillator(),g=actx.createGain();o.type=type||'sine';o.frequency.value=f;
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.015);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g).connect(actx.destination);o.start(t0);o.stop(t0+d+.05)}
+function sfx(k){if(!SND_ON||!actx||actx.state!=='running')return;const t=actx.currentTime;
+  const P={tap:[[880,0,.06,.04,'triangle']],new:[[392,0,.18,.035],[587,.07,.22,.03]],
+    reveal:[[523,0,.25,.04],[659,.08,.25,.035],[784,.16,.35,.03]],
+    win:[[523,0,.18,.05,'triangle'],[659,.1,.18,.05,'triangle'],[784,.2,.2,.05,'triangle'],[1047,.3,.45,.045,'triangle']],
+    end:[[392,0,.3,.05,'triangle'],[523,.15,.3,.05,'triangle'],[659,.3,.3,.05,'triangle'],[784,.45,.7,.05,'triangle'],[1047,.6,.9,.04]]}[k]||[];
+  P.forEach(x=>tone(x[0],t+x[1],x[2],x[3],x[4]))}
 function afterRender(){
-  if(!S||!S.cur){if(S&&S.phase==='end'&&ui.endConf!==S.code+S.done){ui.endConf=S.code+S.done;confetti(120)}return}
-  const c=S.cur;ui.animN=c.n;
+  saveResume();
+  if(!S||!S.cur){if(S&&S.phase==='end'&&ui.endConf!==S.code+S.done){ui.endConf=S.code+S.done;confetti(120);sfx('end')}return}
+  const c=S.cur;
+  if(ui.animN!==c.n&&!c.revealed)sfx('new');
+  ui.animN=c.n;
   if(c.revealed&&ui.confN!==c.n){ui.confN=c.n;const g=(c.gain||{})[myCid]||0;
-    if(g>0){confetti(g>=3?90:45);try{navigator.vibrate&&navigator.vibrate(g>=3?[30,40,30]:30)}catch(e){}}}
+    if(g>0){confetti(g>=3?90:45);sfx('win');try{navigator.vibrate&&navigator.vibrate(g>=3?[30,40,30]:30)}catch(e){}}else sfx('reveal')}
 }
 function topBar(){
   if(!S)return `<div class="top"><span><b style="color:var(--text)">Typisch Du</b></span></div>`;
   return `<div class="top"><span><b style="color:var(--text)">Typisch Du</b> · Spiel ${esc(S.code)}</span>
-    <span class="pill">${S.phase==='lobby'?S.players.length+' von '+S.size+' da':S.players.length===2?'Duo':S.players.length+' Spieler'}${S.rel?' · '+esc(relName(S.rel)):''}</span></div>`;
+    <span class="pill">${S.phase==='lobby'?S.players.length+' von '+S.size+' da':S.players.length===2?'Duo':S.players.length+' Spieler'}${S.rel?' · '+(REL_EMO[S.rel]||'')+' '+esc(relName(S.rel)):''}</span>${sndBtn()}</div>`;
 }
 const ONLINE=/^https?:$/.test(location.protocol)&&location.origin!=='null';
 const joinUrl=()=>location.origin+location.pathname+'?join='+(S?S.code:code);
@@ -810,6 +853,9 @@ function renderStart(){
     <div class="hero"><div class="orbs"><span style="right:6%;top:6px">🔥</span><span style="right:26%;top:52px;animation-delay:-2s">💬</span><span style="right:2%;top:96px;animation-delay:-4s">🙈</span></div>
     <h1>Typisch<br><em>Du.</em></h1></div>
     <p class="mute">Das Fragenspiel für zwei oder die ganze Runde. Jeder spielt am eigenen Handy, jeder wählt geheim, was er will. Und manchmal wollten die anderen mehr als du.</p>
+    ${(()=>{const r=getResume();if(!r||jc)return '';const info=r.kind==='host'?(r.S.players.length+' Spieler · '+(r.S.phase==='play'?'Frage '+(r.S.done%ROUND+1)+' von '+ROUND:'noch nicht gestartet')):'du warst Gast';
+      return `<div class="card" style="border-color:var(--gold)"><b>▶︎ Laufendes Spiel ${esc(r.code)}</b><div class="small mute">${info}</div>
+      <button class="btn" onclick="resumeGame()">Weiterspielen</button><button class="link" style="display:block;margin:8px auto 0" onclick="localStorage.removeItem('td_resume');render()">Verwerfen</button></div>`})()}
     <div class="facts"><span>${Q.length.toLocaleString('de-CH')} Fragen</span><span>9 Beziehungen</span><span>2 bis 8 Spieler</span><span>📺 TV-Modus</span></div>
     <div class="label">Dein Name</div>
     <input type="text" id="nm" maxlength="20" placeholder="z.B. Manuel" value="${esc(myName)}" autocomplete="off">
@@ -999,7 +1045,7 @@ function renderTV(){
     else{
       const inR=S.done%ROUND+1;
       main=`<div class="prog"><div class="row2"><span>${S.rounds>1?'Runde '+S.round+' von '+S.rounds+' · ':''}Frage <b>${inR}</b> von ${ROUND}</span></div><div class="track"><i style="width:${(inR-1)/ROUND*100}%"></i></div></div>`;
-      main+=qcardOpen(c,q)+`<div class="qtype">${q.yn?'Ja oder Nein':TYPE_LABEL[q.t]} · ${esc(rub.name)}${isFinale()?'<span class="finale">FINALE · ×2</span>':''}</div>`;
+      main+=qcardOpen(c,q)+`<div class="qtype">${q.yn?YN_LABEL:TYPE_LABEL[q.t]} · ${esc(rub.name)}${isFinale()?'<span class="finale">FINALE · ×2</span>':''}</div>`;
       main+=q.t==='l'?`<div class="qtext">${fill(q.a,null)}<br><span class="mute" style="font-size:.6em">oder</span><br>${fill(q.b,null)}</div>`:`<div class="qtext">${fill(q.q,null)}</div>`;
       main+=`</div>`;
       if(c.stage==='vote'){
@@ -1014,7 +1060,9 @@ function renderTV(){
   } else if(ph==='break'){h+=viewBreak()}
   else if(ph==='end'){h+=viewEnd()}
   $app.innerHTML=h;
-  if(S&&S.cur)ui.animN=S.cur.n;
+  saveResume();
+  if(S&&S.cur){if(ui.animN!==S.cur.n&&!S.cur.revealed)sfx('new');if(S.cur.revealed&&ui.confN!==S.cur.n){ui.confN=S.cur.n;sfx('reveal')}ui.animN=S.cur.n}
+  if(S.phase==='end'&&ui.endConf!==S.code+S.done){ui.endConf=S.code+S.done;confetti(150);sfx('end')}
   requestAnimationFrame(()=>document.querySelectorAll('.bar i[data-w]').forEach(el=>{setTimeout(()=>el.style.width=el.dataset.w+'%',60)}));
   const qrEl=document.getElementById('qr');
   if(qrEl&&ONLINE&&window.qrcode){const qr=qrcode(0,'M');qr.addData(joinUrl());qr.make();qrEl.innerHTML=qr.createSvgTag({cellSize:6,margin:0,scalable:true})}
@@ -1025,7 +1073,7 @@ function viewRel(){
   const list=RELS.filter(r=>duo()?r.duo:r.grp);
   return `<h2>Wie steht ihr zueinander?</h2>
     <p class="mute">Das bestimmt, welche Fragen überhaupt möglich sind.</p>
-    <div class="rels">${list.map(r=>{const ok=relAllowed(r.id);return `<button class="rel" ${ok?'':'disabled'} onclick="act({k:'rel',rel:'${r.id}'})"><strong>${r.name}</strong><span>${ok?r.sub:(r.id==='ladys'?'Nur wenn alle Frauen sind':'Nur wenn alle Männer sind')}</span></button>`}).join('')}</div>
+    <div class="rels">${list.map(r=>{const ok=relAllowed(r.id);return `<button class="rel" ${ok?'':'disabled'} onclick="act({k:'rel',rel:'${r.id}'})"><strong>${REL_EMO[r.id]||''} ${r.name}</strong><span>${ok?r.sub:(r.id==='ladys'?'Nur wenn alle Frauen sind':'Nur wenn alle Männer sind')}</span></button>`}).join('')}</div>
     ${S.bot?backHome():`<button class="back" onclick="act({k:'back'})">← Zurück zur Lobby</button>`}`;
 }
 
@@ -1036,7 +1084,7 @@ function viewRubrics(editing){
   return `<h2>${editing?'Deine Rubriken anpassen':'Was willst du heute?'}</h2>
     <p class="mute">Geheim. Niemand sieht, was du gewählt hast. ${duo()?'Eine Stimme reicht, damit eine Rubrik ins Spiel kommt.':'Was die Mehrheit wählt, kommt ins Spiel.'} ${S.rel==='familie'?'':'18+ kommt frühestens ab Frage '+SPICY_FROM+'.'}</p>
     ${groups.map(g=>`<div class="group"><h3>${g}</h3><div class="chips">${RUBRICS.filter(r=>r.group===g&&rubricOk(r.id)).map(r=>
-      `<button class="chip ${r.spicy?'spicy':''} ${ui.picks.includes(r.id)?'on':''}" onclick="togglePick('${r.id}')">${r.name}</button>`).join('')}</div></div>`).join('')}
+      `<button class="chip ${r.spicy?'spicy':''} ${ui.picks.includes(r.id)?'on':''}" onclick="togglePick('${r.id}')">${(RSTYLE[r.id]||[''])[0]} ${r.name}</button>`).join('')}</div></div>`).join('')}
     <button class="btn" ${ui.picks.length?'':'disabled'} onclick="sendPicks()">${editing?'Speichern':'Fertig, geheim abschicken'}</button>
     ${editing?'<button class="btn ghost" onclick="ui.editing=false;ui.picks=null;render()">Abbrechen</button>':(amLead()?'<button class="back" onclick="act({k:\'back\'})">← Zurück zur Beziehung</button>':'')}`;
 }
@@ -1061,7 +1109,7 @@ function viewPlay(){
   if(S.jokerBy&&S.jokerBy.n<c.n)h+=`<div class="announce">🃏 ${esc(S.jokerBy.name)} hat einen Joker gezogen. Neue Frage!</div>`;
   if(c.announce)h+=`<div class="announce">🔥 Ab jetzt wird's spicy. ${duo()?(c.wanted>1?'Ihr wolltet das beide.':'Einer von euch wollte das …'):c.wanted+' von '+n+' wollten das. Wer wohl?'}</div>`;
   const spot=c.spot||(!duo()&&(q.t==='l'||q.t==='w'))||['s','k','m'].includes(q.t)||(q.t==='f'&&q.qs);
-  h+=qcardOpen(c,q)+`<div class="qtype">${memoMode(c)?'Sprachmemo':q.yn?'Ja oder Nein':TYPE_LABEL[q.t]} · ${esc(rub.name)}${isFinale()?'<span class="finale">FINALE · ×2</span>':''}</div>`;
+  h+=qcardOpen(c,q)+`<div class="qtype">${memoMode(c)?'Sprachmemo':q.yn?YN_LABEL:TYPE_LABEL[q.t]} · ${esc(rub.name)}${isFinale()?'<span class="finale">FINALE · ×2</span>':''}</div>`;
   if(spot)h+=`<div class="small" style="margin-top:6px">Im Rampenlicht: <span class="target">${esc(pname(c.target))}</span></div>`;
   h+=q.t==='l'?`<div class="qtext">Lieber …</div>`:`<div class="qtext">${fill(q.qs&&(myCid===c.target||(q.yn&&duo()&&!c.spot))?q.qs:q.q,myCid)}</div>`;
   h+=`<div class="wanted">Frage ${c.n} · ${duo()?(c.wanted>1?'von euch beiden gewünscht':'von einem von euch gewünscht'):'von '+c.wanted+' von '+n+' gewünscht'}</div></div>`;
@@ -1289,6 +1337,43 @@ function viewBreak(){
 }
 function confirmEnd(){return ui.endArmed?(ui.endArmed=false,true):(ui.endArmed=true,alertBox('Nochmals auf «Beenden» tippen, um die Runde zu beenden.'),setTimeout(()=>ui.endArmed=false,4000),false)}
 
+/* ---------- Teilbare Ergebnis-Karte (Bild 1080×1920 für Story/Chat) ---------- */
+async function shareCard(){
+  const cv=await makeCard();
+  shareCanvas(cv);
+}
+async function makeCard(){
+  try{await document.fonts.ready}catch(e){}
+  const W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const F=(w,s)=>`${w} ${s}px "Bricolage Grotesque", system-ui, sans-serif`;
+  let g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#3b1d45');g.addColorStop(.55,'#1b1024');g.addColorStop(1,'#2a0f2e');x.fillStyle=g;x.fillRect(0,0,W,H);
+  const blob=(cx,cy,r,c)=>{const rg=x.createRadialGradient(cx,cy,0,cx,cy,r);rg.addColorStop(0,c);rg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=rg;x.fillRect(0,0,W,H)};
+  blob(150,200,700,'rgba(255,90,95,.35)');blob(950,1700,800,'rgba(123,63,228,.35)');
+  x.textAlign='center';x.fillStyle='#fbefe4';x.font=F(800,120);x.fillText('Typisch',W/2,250);
+  let tg=x.createLinearGradient(300,0,780,0);tg.addColorStop(0,'#ff5a5f');tg.addColorStop(1,'#ffd166');x.fillStyle=tg;x.fillText('Du.',W/2,375);
+  x.fillStyle='#bfa9bd';x.font=F(600,40);x.fillText(`${REL_EMO[S.rel]||''} ${relName(S.rel)} · ${S.done} Fragen · ${S.players.length} Spieler`,W/2,460);
+  const sorted=S.players.slice().sort((a,b)=>(S.pts[b.cid]||0)-(S.pts[a.cid]||0));
+  x.font=F(800,180);x.fillText('🏆',W/2,700);
+  x.fillStyle='#ffd166';x.font=F(800,96);x.fillText(sorted[0].name,W/2,830);
+  x.fillStyle='#fbefe4';x.font=F(600,44);x.fillText((S.pts[sorted[0].cid]||0)+' Punkte',W/2,895);
+  const md=['🥇','🥈','🥉'];let y=1010;
+  sorted.slice(0,6).forEach((p,i)=>{x.fillStyle='rgba(255,255,255,.07)';const rr=(X,Y,w,h,r)=>{x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,r):x.rect(X,Y,w,h);x.fill()};rr(140,y-62,800,90,28);
+    x.textAlign='left';x.fillStyle='#fbefe4';x.font=F(700,46);x.fillText((md[i]||(i+1)+'.')+'  '+p.name,180,y);
+    x.textAlign='right';x.fillText(String(S.pts[p.cid]||0),900,y);x.textAlign='center';y+=110});
+  if(duo()){const pct=p=>{const t=S.tries[p.cid]||0;return t?Math.round((S.hits[p.cid]||0)/t*100):0};
+    x.fillStyle='#5ee0b0';x.font=F(800,64);x.fillText('So gut kennt ihr euch: '+Math.round((pct(S.players[0])+pct(S.players[1]))/2)+'%',W/2,y+40);y+=120}
+  const gl=S.players.slice().sort((a,b)=>(S.hits[b.cid]||0)-(S.hits[a.cid]||0))[0];
+  if(gl&&(S.hits[gl.cid]||0)>0){x.fillStyle='#ff9a6b';x.font=F(700,44);x.fillText('🔮 Gedankenleser: '+gl.name,W/2,Math.min(y+40,1760))}
+  x.fillStyle='#bfa9bd';x.font=F(600,34);x.fillText(location.host+location.pathname,W/2,1860);
+  return cv;
+}
+function shareCanvas(cv){
+  cv.toBlob(async b=>{
+    const file=new File([b],'typisch-du-ergebnis.png',{type:'image/png'});
+    try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Typisch Du',text:'Unser Ergebnis bei Typisch Du 🏆'});return}}catch(e){if(e&&e.name==='AbortError')return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='typisch-du-ergebnis.png';document.body.appendChild(a);a.click();a.remove();
+  },'image/png');
+}
 function viewEnd(){
   const sorted=S.players.slice().sort((a,b)=>(S.pts[b.cid]||0)-(S.pts[a.cid]||0));
   const top=S.pts[sorted[0].cid]||0, winners=sorted.filter(p=>(S.pts[p.cid]||0)===top);
@@ -1303,6 +1388,7 @@ function viewEnd(){
   h+=board()+titles();
   if(amLead())h+=`<button class="btn" onclick="act({k:'more'})">Noch eine Runde</button>`;
   else h+=`<div class="waiting">${esc(hostName())} entscheidet, ob ihr weiterspielt.</div>`;
+  h+=`<button class="btn" style="background:linear-gradient(90deg,#a78bfa,#f472b6)" onclick="shareCard()">📤 Ergebnis-Karte teilen</button>`;
   return h+`<button class="btn ghost" onclick="location.href=location.pathname">Neues Spiel</button>`;
 }
 
