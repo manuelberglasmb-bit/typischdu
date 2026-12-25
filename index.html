@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="fragen.js?v=17"></script>
+<script src="fragen.js?v=19"></script>
 <style>
 :root{
   --bg:#1b1024; --bg2:#26172f; --card:#2f1d3a; --line:#4a3155;
@@ -431,7 +431,7 @@ function nextQuestion(){
   // Bevorzugt Fragen, die auf diesem Gerät noch nie gespielt wurden
   {const fresh=pool.filter(q=>!MEM.seen.has(q.key));if(fresh.length)pool=fresh;}
   // Bro-Abend / Ladys-Night / Familie: meistens Fragen, die genau für diesen Modus geschrieben sind
-  {const SPEC={ladys:.65,bros:.65,familie:.4,beste:.5,freunde:.45,paar:.55,plus:.6,kennenlernen:.45}[S.rel];if(SPEC&&Math.random()<SPEC){const sp=pool.filter(q=>S.rel==='plus'?(q.r.length===1||SPICY.includes(q.c)):q.r.length<=2);if(sp.length)pool=sp}}
+  {const SPEC={ladys:.65,bros:.65,familie:.7,beste:.5,freunde:.45,paar:.55,plus:.6,kennenlernen:.45}[S.rel];if(SPEC&&Math.random()<SPEC){const sp=pool.filter(q=>S.rel==='plus'?(q.r.length===1||SPICY.includes(q.c)):q.r.length<=2);if(sp.length)pool=sp}}
   // Steigerung wie bei den «36 Fragen»: jede Runde beginnt leicht und wird tiefer
   const inR=S.done%ROUND, depth=inR<6?1:inR<13?2:3;
   {const p1=pool.filter(q=>q.d<=depth);if(p1.length)pool=p1;
@@ -796,9 +796,12 @@ function fitScreen(){
   $app.style.zoom=1;
   const H=window.innerHeight, W=window.innerWidth, h=$app.scrollHeight;
   const big=W>=700&&!(S&&S.tv&&role==='host');
-  let z=Math.min(big?Math.min(1.45,W/560,H/760):1, H/h);
+  let z=Math.min(big?Math.min(1.45,W/560,H/760):1.15, H/h);
   if(z<.62){z=Math.max(z,big?.9:.78);document.body.classList.add('scroll')}else document.body.classList.remove('scroll');
-  z=Math.round(z*100)/100;ui.fitZ=z;$app.style.zoom=z;
+  z=Math.round(z*100)/100;$app.style.zoom=z;
+  // nach dem Umbruch nochmals prüfen (Text bricht bei Zoom anders um)
+  for(let k=0;k<3&&$app.scrollHeight*z>H+2&&z>.62;k++){z=Math.max(.62,Math.floor(z*H/($app.scrollHeight*z)*100)/100);$app.style.zoom=z}
+  ui.fitZ=z;
 }
 window.addEventListener('resize',()=>{const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA/.test(ae.tagName))return;fitScreen()});
 window.addEventListener('orientationchange',()=>setTimeout(fitScreen,300));
