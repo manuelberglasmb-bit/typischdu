@@ -201,6 +201,20 @@ h1 em{background:linear-gradient(90deg,var(--hot),var(--hot2),var(--gold),var(--
 @keyframes rise{from{transform:scaleY(0);transform-origin:bottom}to{transform:scaleY(1);transform-origin:bottom}}
 .podium .nm{font-weight:700;font-size:15px}.podium .pt{font-size:13px;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){body::before,body::after,.qcard,.qcard.enter,h1 em,.hero .orbs span,.confetti{animation:none!important}.confetti{display:none}}
+.startwrap{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:82vh}
+.lead{font-size:20px;margin:4px 0 18px}
+.who{align-self:flex-start;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--text);font:inherit;font-size:15px;padding:8px 14px;border-radius:999px;cursor:pointer;margin-bottom:12px}
+.who span{color:var(--mute);font-size:13px;margin-left:6px;text-decoration:underline}
+.resume{display:flex;justify-content:space-between;align-items:center;gap:10px;border-color:var(--gold);padding:14px 16px}
+.resume .row{display:flex;align-items:center;gap:6px}
+.startbtns{margin-top:auto;padding-top:24px}
+.btn.big{font-size:21px;padding:19px}
+.minilinks{display:flex;justify-content:center;gap:10px;align-items:center;margin-top:16px;color:var(--mute)}
+.gpick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.gpick button{font:inherit;font-size:34px;padding:16px 10px;border-radius:18px;background:var(--bg2);border:1.5px solid var(--line);color:var(--text);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .12s}
+.gpick button span{font-size:16px;font-weight:700}
+.gpick button.on{border-color:var(--hot);box-shadow:0 0 0 3px rgba(255,90,95,.25)}
+.gpick button:active{transform:scale(.97)}
 </style>
 </head>
 <body>
@@ -772,6 +786,7 @@ function render(){
   if(zDrag&&zDrag.moved)return;
   if(S&&S.cur)ui.typingKey=S.cur.n+(S.cur.stage||'');
   if(ui.screen==='start')return renderStart();
+  if(ui.screen==='profile')return renderProfile();
   if(ui.screen==='setup')return renderSetup();
   if(ui.screen==='stats')return renderStats();
   if(!S){
@@ -849,37 +864,54 @@ const joinUrl=()=>location.origin+location.pathname+'?join='+(S?S.code:code);
 
 function renderStart(){
   const jc=(new URLSearchParams(location.search).get('join')||'').toUpperCase();
+  if(jc){ui.after='join';ui.code=jc;return renderProfile()}
+  const r=getResume();
+  const prof=myName&&myG?`<button class="who" onclick="ui.after='edit';ui.screen='profile';render()">${myG==='f'?'🙋‍♀️':'🙋‍♂️'} ${esc(myName)} <span>ändern</span></button>`:'';
   $app.innerHTML=`
-    <div class="hero"><div class="orbs"><span style="right:6%;top:6px">🔥</span><span style="right:26%;top:52px;animation-delay:-2s">💬</span><span style="right:2%;top:96px;animation-delay:-4s">🙈</span></div>
-    <h1>Typisch<br><em>Du.</em></h1></div>
-    <p class="mute">Das Fragenspiel für zwei oder die ganze Runde. Jeder spielt am eigenen Handy, jeder wählt geheim, was er will. Und manchmal wollten die anderen mehr als du.</p>
-    ${(()=>{const r=getResume();if(!r||jc)return '';const info=r.kind==='host'?(r.S.players.length+' Spieler · '+(r.S.phase==='play'?'Frage '+(r.S.done%ROUND+1)+' von '+ROUND:'noch nicht gestartet')):'du warst Gast';
-      return `<div class="card" style="border-color:var(--gold)"><b>▶︎ Laufendes Spiel ${esc(r.code)}</b><div class="small mute">${info}</div>
-      <button class="btn" onclick="resumeGame()">Weiterspielen</button><button class="link" style="display:block;margin:8px auto 0" onclick="localStorage.removeItem('td_resume');render()">Verwerfen</button></div>`})()}
-    <div class="facts"><span>${Q.length.toLocaleString('de-CH')} Fragen</span><span>9 Beziehungen</span><span>2 bis 8 Spieler</span><span>📺 TV-Modus</span></div>
-    <div class="label">Dein Name</div>
+    <div class="startwrap">
+      <div class="hero"><div class="orbs"><span style="right:6%;top:6px">🔥</span><span style="right:26%;top:52px;animation-delay:-2s">💬</span><span style="right:2%;top:96px;animation-delay:-4s">🙈</span></div>
+      <h1>Typisch<br><em>Du.</em></h1></div>
+      <p class="mute lead">Wie gut kennt ihr euch wirklich?</p>
+      ${prof}
+      ${r?`<div class="card resume"><div><b>▶︎ Spiel ${esc(r.code)} läuft noch</b><div class="small mute">${r.kind==='host'?r.S.players.length+' Spieler':'Du warst dabei'}</div></div>
+        <div class="row"><button class="btn small" onclick="resumeGame()">Weiter</button><button class="link" onclick="localStorage.removeItem('td_resume');render()">✕</button></div></div>`:''}
+      <div class="startbtns">
+        <button class="btn big" onclick="startFlow('setup')">Neues Spiel</button>
+        <button class="btn ghost big" onclick="startFlow('join')">Beitreten</button>
+      </div>
+      <div class="minilinks"><button class="link" onclick="wantTV=true;if(wantSize==='bot')wantSize=4;ui.screen='setup';render()">📺 TV-Modus</button><span>·</span><button class="link" onclick="ui.screen='stats';render()">📊 Statistik</button></div>
+    </div>`;
+}
+const profileOk=()=>myName&&myG&&store('td_adult')==='1';
+function startFlow(kind){ui.after=kind;ui.code='';if(kind==='setup'&&profileOk()){ui.screen='setup';return render()}ui.screen='profile';render()}
+function renderProfile(){
+  const k=ui.after, needCode=k==='join'&&!ui.code;
+  const title=k==='join'?(ui.code?'Spiel '+esc(ui.code)+' beitreten':'Spiel beitreten'):k==='edit'?'Dein Profil':'Kurz zu dir';
+  $app.innerHTML=`
+    <div class="top"><button class="link" onclick="ui.screen='start';history.replaceState(null,'',location.pathname);render()">← Zurück</button><span></span></div>
+    <h2>${title}</h2>
+    ${needCode?`<input type="text" id="cd" maxlength="5" placeholder="Code, z.B. ABCDE" style="text-transform:uppercase;letter-spacing:4px;font-size:26px;text-align:center" autocomplete="off">`:''}
+    <div class="label">Name</div>
     <input type="text" id="nm" maxlength="20" placeholder="z.B. Manuel" value="${esc(myName)}" autocomplete="off">
     <div class="label">Ich bin</div>
-    <div class="chips"><button class="chip ${myG==='f'?'on':''}" onclick="setG('f')">Frau</button><button class="chip ${myG==='m'?'on':''}" onclick="setG('m')">Mann</button></div>
-    <p class="small mute" style="margin:2px 0 6px">Damit passen die Fragen zu dir. Manche Themen kommen nur unter Frauen oder nur unter Männern.</p>
-    ${jc?'':`<div class="label">Spielcode (nur zum Beitreten)</div><input type="text" id="cd" maxlength="5" placeholder="ABCDE" style="text-transform:uppercase;letter-spacing:4px">`}
-    <label class="check"><input type="checkbox" id="adult"><span>Ich bin mindestens 18 Jahre alt.</span></label>
-    ${jc?`<button class="btn" onclick="go('join','${esc(jc)}')">Spiel ${esc(jc)} beitreten</button>`
-       :`<button class="btn" onclick="go('setup')">Neues Spiel erstellen</button>
-         <button class="btn ghost" onclick="go('join')">Mit Code beitreten</button>`}
-    ${jc?'':`<button class="link" style="display:block;margin:16px auto 0" onclick="wantTV=true;if(wantSize==='bot')wantSize=4;ui.screen='setup';render()">📺 Auf dem TV spielen</button>`}
-    <button class="link" style="display:block;margin:10px auto 0" onclick="ui.screen='stats';render()">📊 Fragen-Statistik</button>
-    <p class="small mute" style="margin-top:22px">Für Erwachsene. Fragen von harmlos bis 18+. Was ihr seht, bestimmt ihr selbst.</p>`;
+    <div class="gpick"><button class="${myG==='f'?'on':''}" onclick="setG('f')">🙋‍♀️<span>Frau</span></button><button class="${myG==='m'?'on':''}" onclick="setG('m')">🙋‍♂️<span>Mann</span></button></div>
+    ${store('td_adult')==='1'?'':`<label class="check"><input type="checkbox" id="adult"><span>Ich bin mindestens 18.</span></label>`}
+    <button class="btn" onclick="go()">${k==='join'?'Beitreten':k==='edit'?'Speichern':'Weiter'}</button>`;
+  const f=document.getElementById(needCode?'cd':(!myName?'nm':''));if(f)f.focus();
 }
-function setG(g){myG=g;store('td_g',g);const n=document.getElementById('nm');if(n)myName=n.value.trim().slice(0,20);render()}
-function go(mode,jc){
+function setG(g){myG=g;store('td_g',g);const n=document.getElementById('nm');if(n)myName=n.value.trim().slice(0,20);const c=document.getElementById('cd');if(c)ui.code0=c.value;render();const c2=document.getElementById('cd');if(c2&&ui.code0)c2.value=ui.code0}
+function go(){
   const n=document.getElementById('nm').value.trim();
   if(!n){alertBox('Bitte gib deinen Namen ein.');return}
   if(!myG){alertBox('Bitte wähle Frau oder Mann.');return}
-  if(!document.getElementById('adult').checked){alertBox('Bitte bestätige, dass du mindestens 18 bist.');return}
+  const ad=document.getElementById('adult');
+  if(ad&&!ad.checked){alertBox('Bitte bestätige, dass du mindestens 18 bist.');return}
+  if(ad)store('td_adult','1');
   myName=n.slice(0,20);store('td_name',myName);
-  if(mode==='setup'){ui.screen='setup';return render()}
-  const c=jc||(document.getElementById('cd')||{}).value||'';
+  const k=ui.after;
+  if(k==='edit'){ui.screen='start';return render()}
+  if(k==='setup'){ui.screen='setup';return render()}
+  const c=ui.code||(document.getElementById('cd')||{}).value||'';
   if(c.trim().length!==5){alertBox('Bitte gib den 5-stelligen Spielcode ein.');return}
   join(c.trim());
 }
