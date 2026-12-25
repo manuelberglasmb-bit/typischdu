@@ -18,7 +18,9 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:"Bricolage Grotesque",system-ui,sans-serif;min-height:100%}
 body{background:radial-gradient(120% 60% at 50% -10%,#3b1d45 0%,var(--bg) 60%) fixed}
-#app{max-width:520px;margin:0 auto;padding:20px 18px calc(28px + env(safe-area-inset-bottom));min-height:100vh;display:flex;flex-direction:column}
+html,body{height:100%;overflow:hidden}
+body.scroll{overflow:auto}
+#app{max-width:520px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;transform-origin:top center}
 h1{font-size:44px;line-height:.95;margin:8px 0 6px;font-weight:800;letter-spacing:-1.5px}
 h1 em{font-style:normal;background:linear-gradient(90deg,var(--hot),var(--hot2));-webkit-background-clip:text;background-clip:text;color:transparent}
 h2{font-size:26px;line-height:1.1;margin:6px 0 10px;font-weight:800;letter-spacing:-.5px}
@@ -33,12 +35,12 @@ input[type=text]:focus{border-color:var(--hot)}
 .btn:disabled{opacity:.35;cursor:default}
 .btn.ghost{background:transparent;color:var(--text);border:1.5px solid var(--line)}
 .btn.small{font-size:15px;padding:11px;width:auto;display:inline-block;margin:0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;margin:10px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin:8px 0}
 .qcard{position:relative;padding:24px 20px 22px}
 .qtype{font-size:13px;text-transform:uppercase;letter-spacing:1.5px;color:var(--hot2);font-weight:700}
 .qtext{font-size:24px;line-height:1.2;font-weight:700;margin:10px 0 4px}
 .wanted{font-size:12px;color:var(--mute);margin-top:8px}
-.opt{display:block;width:100%;text-align:left;font:inherit;font-size:17px;padding:15px 16px;margin:8px 0;border-radius:14px;background:var(--bg2);border:1.5px solid var(--line);color:var(--text);cursor:pointer}
+.opt{display:block;width:100%;text-align:left;font:inherit;font-size:17px;padding:13px 15px;margin:7px 0;border-radius:14px;background:var(--bg2);border:1.5px solid var(--line);color:var(--text);cursor:pointer}
 .opt.sel{border-color:var(--hot);background:#3a1c2e}
 .opt.ab{min-height:64px}
 .or{text-align:center;color:var(--mute);font-size:13px;margin:-2px 0}
@@ -201,13 +203,20 @@ h1 em{background:linear-gradient(90deg,var(--hot),var(--hot2),var(--gold),var(--
 @keyframes rise{from{transform:scaleY(0);transform-origin:bottom}to{transform:scaleY(1);transform-origin:bottom}}
 .podium .nm{font-weight:700;font-size:15px}.podium .pt{font-size:13px;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){body::before,body::after,.qcard,.qcard.enter,h1 em,.hero .orbs span,.confetti{animation:none!important}.confetti{display:none}}
-.startwrap{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:82vh}
+.startwrap{display:flex;flex-direction:column;height:calc(100dvh - 34px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:560px}
+.teaser2{position:relative;margin:auto 0;padding:20px 18px 18px;border-radius:22px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),var(--card);overflow:hidden;min-height:150px}
+.teaser2::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:var(--acc,var(--hot2));transition:background .4s}
+.teaser2 .tt{font-size:12px;text-transform:uppercase;letter-spacing:1.5px;font-weight:700;color:var(--acc,var(--hot2))}
+.teaser2 .tq{font-size:22px;font-weight:700;line-height:1.2;margin-top:8px;transition:opacity .35s,transform .35s}
+.teaser2 .tq.out{opacity:0;transform:translateY(8px)}
+.teaser2 .te{position:absolute;right:-4px;top:-8px;font-size:78px;opacity:.14;transform:rotate(12deg)}
+.tdots{display:flex;gap:5px;margin-top:14px}.tdots i{width:6px;height:6px;border-radius:50%;background:var(--line)}.tdots i.on{background:var(--acc,var(--hot2))}
 .lead{font-size:20px;margin:4px 0 18px}
 .who{align-self:flex-start;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--text);font:inherit;font-size:15px;padding:8px 14px;border-radius:999px;cursor:pointer;margin-bottom:12px}
 .who span{color:var(--mute);font-size:13px;margin-left:6px;text-decoration:underline}
 .resume{display:flex;justify-content:space-between;align-items:center;gap:10px;border-color:var(--gold);padding:14px 16px}
 .resume .row{display:flex;align-items:center;gap:6px}
-.startbtns{margin-top:auto;padding-top:24px}
+.startbtns{padding-top:20px}
 .btn.big{font-size:21px;padding:19px}
 .minilinks{display:flex;justify-content:center;gap:10px;align-items:center;margin-top:16px;color:var(--mute)}
 .gpick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
@@ -229,16 +238,16 @@ const RELS=[
   {id:'kennenlernen',name:'Kennenlernen',sub:'Anständig, Schritt für Schritt tiefer',duo:true},
   {id:'bekannte',name:'Bekannte',sub:'Man kennt sich, mit etwas Abstand',duo:true},
   {id:'freunde',name:'Freunde',sub:'Momente, Macken, Pläne',duo:true},
-  {id:'beste',name:'Beste Freunde',sub:'Wie Bro-Abend und Ladys-Night, nur gemischt',duo:true},
-  {id:'paar',name:'Paar',sub:'Alltag, Streit, Lust, Zukunft',duo:true},
+  {id:'beste',name:'Beste Freunde',sub:'Keine Geheimnisse',duo:true},
+  {id:'paar',name:'Paar',sub:'Alltag, Streit, Romantik, Zukunft',duo:true},
   {id:'plus',name:'Freundschaft+',sub:'Lust, Vorlieben, Grenzen',duo:true},
-  {id:'familie',name:'Familie',sub:'Ohne 18+-Fragen',duo:true},
+  {id:'familie',name:'Familie',sub:'Für alle Generationen',duo:true},
   {id:'bros',name:'Bro-Abend',sub:'Nur Jungs',duo:true},
   {id:'ladys',name:'Ladys-Night',sub:'Nur Mädels',duo:true},
   {id:'freunde',name:'Freundesgruppe',sub:'Momente, Macken, Pläne',grp:true},
-  {id:'beste',name:'Beste Freunde',sub:'Wie Bro-Abend und Ladys-Night, nur gemischt',grp:true},
+  {id:'beste',name:'Beste Freunde',sub:'Keine Geheimnisse',grp:true},
   {id:'bekannte',name:'Gemischte Runde',sub:'Nicht alle kennen sich gut',grp:true},
-  {id:'familie',name:'Familie',sub:'Ohne 18+-Fragen',grp:true},
+  {id:'familie',name:'Familie',sub:'Für alle Generationen',grp:true},
   {id:'bros',name:'Bro-Abend',sub:'Nur Jungs',grp:true},
   {id:'ladys',name:'Ladys-Night',sub:'Nur Mädels',grp:true}
 ];
@@ -284,6 +293,7 @@ const NONE_RX=/^(nichts|nie\b|gar nicht|keine?s?\b|habe ich nicht|ich (habe|bin|
 // Ja/Nein-Fragen (t:'j') laufen wie Tipp-Fragen mit zwei Knöpfen
 Q.forEach(q=>{if(q.t==='j'){q.t='w';q.yn=true;q.o=['Ja','Nein']}});
 Q.forEach(q=>{if(q.t==='w'&&!q.yn&&q.o&&!q.o.some(o=>NONE_RX.test(o)))q.o=q.o.concat('Nichts davon')});
+Q.forEach(q=>{q.duoText=/\{P\}|von euch beiden|ihr beide|euch zwei|ihr zwei|unsere Beziehung|eurer Beziehung/i.test([q.q,q.qs,q.a,q.b].filter(Boolean).join(' '))});
 Q.forEach((q,i)=>{q.id=i;if(!q.d)q.d=DEPTH[q.c]||2;
   // stabiler Schlüssel, damit Gedächtnis und Statistik auch nach neuen Fragen stimmen
   const t=q.t+'|'+[q.q,q.qs,q.a,q.b].filter(Boolean).join('|');let h=5381;for(let j=0;j<t.length;j++)h=((h<<5)+h+t.charCodeAt(j))>>>0;q.key=h.toString(36)});
@@ -340,7 +350,7 @@ const TYPE_LABEL={z:'🧩 Zuordnen',l:'⚖️ Lieber …?',w:'🎯 Tipp',b:'📊
 const YN_LABEL='👍👎 Ja oder Nein';
 const REL_EMO={kennenlernen:'🌱',bekannte:'🤝',freunde:'🍻',beste:'🫶',paar:'💑',plus:'🔥',familie:'🏡',bros:'🍺',ladys:'💅'};
 const JOKER_EVERY=7, SPICY_FROM=8, ROUND=20;
-const TEASERS=['Du weisst, wie viele Jahre du noch hast, oder wie du einmal stirbst?','Wer von euch würde für die Karriere eine Freundschaft opfern?','Welche Lüge über dich hält sich bis heute?','Wo bist du moralisch flexibler, als du zugibst?','Wer von euch trägt am meisten mit sich herum?','Eine Million Franken, aber man hält dich danach für käuflich?'];
+const TEASERS=['Schläfst du mit Socken?','Welcher Satz fällt an Familienfesten garantiert?','Wer von euch sagt «Bin in fünf Minuten da» und ist noch zu Hause?','Was würdest du dem jüngeren Ich in einem Satz sagen?','Wer von euch würde in einer Reality-Show mitmachen?','Welches Gericht gibt es bei euch seit Jahren zu jedem Anlass?'];
 
 /* ============================================================
    HILFEN
@@ -384,9 +394,12 @@ function weights(){
   const w={};Object.keys(cnt).forEach(r=>{if(cnt[r]>=need)w[r]=cnt[r]});
   return w;
 }
+function rubLabel(id){const r=RUBRICS.find(x=>x.id===id);if(!r)return '';
+  if(id==='wir')return duo()?'Wir zwei':S&&S.rel==='familie'?'Unsere Familie':'Unsere Runde';
+  if(id==='kennen'&&S&&S.rel==='familie')return 'Damals & heute';
+  return r.name}
 function rubricOk(id){const r=RUBRICS.find(x=>x.id===id);
   if(r.spicy&&S.rel==='familie')return false;
-  if(r.duoOnly&&!duo())return false;
   if(id==='wir'&&['kennenlernen','bekannte'].includes(S.rel))return false;
   return true}
 function nextQuestion(){
@@ -403,16 +416,16 @@ function nextQuestion(){
   const relOk=q=>q.r.includes(S.rel)||(S.rel==='beste'&&(q.r.includes('ladys')||q.r.includes('bros')))||(S.rel==='freunde'&&((allG('f')&&q.r.includes('ladys'))||(allG('m')&&q.r.includes('bros'))));
   const heatOk=q=>q.h<=cap||(q.h===prof.max+1&&exLeft>0&&inR0>=4&&(!prof.extraOnly||prof.extraOnly.includes(q.c)));
   Object.keys(prof.boost||{}).forEach(r=>{if(w[r])w[r]*=prof.boost[r]});
-  let pool=Q.filter(q=>!S.used.includes(q.id)&&relOk(q)&&gOk(q)&&w[q.c]&&rubricOk(q.c)
+  let pool=Q.filter(q=>!S.used.includes(q.id)&&relOk(q)&&gOk(q)&&(duo()||!q.duoText)&&w[q.c]&&rubricOk(q.c)
     &&!(SPICY.includes(q.c)&&qn<SPICY_FROM)&&heatOk(q)&&!(noNeg&&q.neg));
   // Sobald 18+ freigeschaltet ist: die ersten zwei Fragen sind 18+, danach wieder gemischt
   if(qn>=SPICY_FROM&&S.spicyStreak<2){const sp=pool.filter(q=>SPICY.includes(q.c));if(sp.length)pool=sp}
   if(!pool.length&&qn<SPICY_FROM){ // Aufwärmen, falls nur 18+ gewählt wurde
-    pool=Q.filter(q=>!S.used.includes(q.id)&&relOk(q)&&gOk(q)&&['lachen','kennen','alltag'].includes(q.c)&&q.h<=cap);
+    pool=Q.filter(q=>!S.used.includes(q.id)&&relOk(q)&&gOk(q)&&(duo()||!q.duoText)&&['lachen','kennen','alltag'].includes(q.c)&&q.h<=cap);
     pool.forEach(q=>w[q.c]=w[q.c]||1);
   }
   if(!pool.length){ // Notfall: Rampe lockern, Grenzen des Profils bleiben
-    pool=Q.filter(q=>!S.used.includes(q.id)&&relOk(q)&&gOk(q)&&w[q.c]&&rubricOk(q.c)&&q.h<=prof.max&&!(noNeg&&q.neg));
+    pool=Q.filter(q=>!S.used.includes(q.id)&&relOk(q)&&gOk(q)&&(duo()||!q.duoText)&&w[q.c]&&rubricOk(q.c)&&q.h<=prof.max&&!(noNeg&&q.neg));
   }
   if(!pool.length){S.phase='end';S.cur=null;return}
   // Bevorzugt Fragen, die auf diesem Gerät noch nie gespielt wurden
@@ -777,7 +790,20 @@ function people(opts={}){
   return h+'</div>';
 }
 
-function render(){
+/* ---------- Alles auf einen Bildschirm: Inhalt wird passend skaliert statt gescrollt ---------- */
+function fitScreen(){
+  const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA/.test(ae.tagName)&&ui.fitZ)return;
+  $app.style.zoom=1;
+  const H=window.innerHeight, W=window.innerWidth, h=$app.scrollHeight;
+  const big=W>=700&&!(S&&S.tv&&role==='host');
+  let z=Math.min(big?Math.min(1.45,W/560,H/760):1, H/h);
+  if(z<.62){z=Math.max(z,big?.9:.78);document.body.classList.add('scroll')}else document.body.classList.remove('scroll');
+  z=Math.round(z*100)/100;ui.fitZ=z;$app.style.zoom=z;
+}
+window.addEventListener('resize',()=>{const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA/.test(ae.tagName))return;fitScreen()});
+window.addEventListener('orientationchange',()=>setTimeout(fitScreen,300));
+function render(){_render();try{fitScreen()}catch(e){}}
+function _render(){
   // Nicht neu zeichnen, während jemand tippt (sonst schliesst sich die Tastatur)
   const ae=document.activeElement;
   if(ae&&ae.id==='ft'&&S&&S.cur&&ui.typingKey===S.cur.n+(S.cur.stage||'')&&S.phase==='play')return;
@@ -869,20 +895,37 @@ function renderStart(){
   const prof=myName&&myG?`<button class="who" onclick="ui.after='edit';ui.screen='profile';render()">${myG==='f'?'🙋‍♀️':'🙋‍♂️'} ${esc(myName)} <span>ändern</span></button>`:'';
   $app.innerHTML=`
     <div class="startwrap">
-      <div class="hero"><div class="orbs"><span style="right:6%;top:6px">🔥</span><span style="right:26%;top:52px;animation-delay:-2s">💬</span><span style="right:2%;top:96px;animation-delay:-4s">🙈</span></div>
+      <div class="hero"><div class="orbs"><span style="right:6%;top:6px">🎲</span><span style="right:26%;top:52px;animation-delay:-2s">💬</span><span style="right:2%;top:96px;animation-delay:-4s">🙈</span></div>
       <h1>Typisch<br><em>Du.</em></h1></div>
       <p class="mute lead">Wie gut kennt ihr euch wirklich?</p>
       ${prof}
+      <div class="teaser2" id="teaser"><span class="te" id="te">😂</span><div class="tt" id="tt">Zum Beispiel</div><div class="tq" id="tq"></div><div class="tdots" id="tdots"></div></div>
       ${r?`<div class="card resume"><div><b>▶︎ Spiel ${esc(r.code)} läuft noch</b><div class="small mute">${r.kind==='host'?r.S.players.length+' Spieler':'Du warst dabei'}</div></div>
         <div class="row"><button class="btn small" onclick="resumeGame()">Weiter</button><button class="link" onclick="localStorage.removeItem('td_resume');render()">✕</button></div></div>`:''}
       <div class="startbtns">
         <button class="btn big" onclick="startFlow('setup')">Neues Spiel</button>
         <button class="btn ghost big" onclick="startFlow('join')">Beitreten</button>
       </div>
-      <div class="minilinks"><button class="link" onclick="wantTV=true;if(wantSize==='bot')wantSize=4;ui.screen='setup';render()">📺 TV-Modus</button><span>·</span><button class="link" onclick="ui.screen='stats';render()">📊 Statistik</button></div>
+      <div class="minilinks"><button class="link" onclick="wantTV=true;if(wantSize==='bot')wantSize=4;ui.screen='setup';render()">📺 TV-Modus</button></div>
     </div>`;
+  startTeaser();
 }
-const profileOk=()=>myName&&myG&&store('td_adult')==='1';
+let teaserTimer=null;
+function startTeaser(){
+  clearInterval(teaserTimer);
+  const pool=Q.filter(q=>['lachen','alltag','kennen','tiefe','peinlich','moral'].includes(q.c)&&(q.qs||q.t==='l')&&!q.g&&q.r.includes('freunde'));
+  const pick=[];for(let i=0;i<5&&pool.length;i++)pick.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+  let i=0;const show=()=>{const el=document.getElementById('tq');if(!el){clearInterval(teaserTimer);return}
+    const q=pick[i%pick.length],st=RSTYLE[q.c]||['❓','#ff9a6b'],rub=RUBRICS.find(r=>r.id===q.c);
+    el.classList.add('out');setTimeout(()=>{const e=document.getElementById('tq');if(!e)return;
+      const nm=t=>esc(t.replace(/\{[TOP]\}/g,'Sarah'));e.innerHTML=q.t==='l'?nm(q.a)+' <span class="mute">oder</span> '+nm(q.b)+'?':nm(q.qs);
+      document.getElementById('te').textContent=st[0];document.getElementById('tt').textContent=rub.name;
+      document.getElementById('teaser').style.setProperty('--acc',st[1]);
+      document.getElementById('tdots').innerHTML=pick.map((_,k)=>`<i class="${k===i%pick.length?'on':''}"></i>`).join('');
+      e.classList.remove('out');i++},i?350:0)};
+  show();teaserTimer=setInterval(show,3800);
+}
+const profileOk=()=>myName&&myG;
 function startFlow(kind){ui.after=kind;ui.code='';if(kind==='setup'&&profileOk()){ui.screen='setup';return render()}ui.screen='profile';render()}
 function renderProfile(){
   const k=ui.after, needCode=k==='join'&&!ui.code;
@@ -895,8 +938,8 @@ function renderProfile(){
     <input type="text" id="nm" maxlength="20" placeholder="z.B. Manuel" value="${esc(myName)}" autocomplete="off">
     <div class="label">Ich bin</div>
     <div class="gpick"><button class="${myG==='f'?'on':''}" onclick="setG('f')">🙋‍♀️<span>Frau</span></button><button class="${myG==='m'?'on':''}" onclick="setG('m')">🙋‍♂️<span>Mann</span></button></div>
-    ${store('td_adult')==='1'?'':`<label class="check"><input type="checkbox" id="adult"><span>Ich bin mindestens 18.</span></label>`}
-    <button class="btn" onclick="go()">${k==='join'?'Beitreten':k==='edit'?'Speichern':'Weiter'}</button>`;
+    <button class="btn" onclick="go()">${k==='join'?'Beitreten':k==='edit'?'Speichern':'Weiter'}</button>
+    ${k==='edit'?`<button class="link" style="display:block;margin:14px auto 0" onclick="ui.screen='stats';render()">📊 Fragen-Statistik</button>`:''}`;
   const f=document.getElementById(needCode?'cd':(!myName?'nm':''));if(f)f.focus();
 }
 function setG(g){myG=g;store('td_g',g);const n=document.getElementById('nm');if(n)myName=n.value.trim().slice(0,20);const c=document.getElementById('cd');if(c)ui.code0=c.value;render();const c2=document.getElementById('cd');if(c2&&ui.code0)c2.value=ui.code0}
@@ -991,7 +1034,7 @@ function waitRoom(title,sub,opts={}){
       <li>Jeder wählt geheim seine Rubriken. Niemand sieht, wer was gewählt hat.</li>
       <li>${S.players.length>2||S.size>2?'Was die Mehrheit will, kommt dran. Auch wenn du es nicht gewählt hast.':'Was einer von euch will, kommt dran. Auch wenn du es nicht gewählt hast.'}</li>
       <li>Punkte gibt's für richtige Tipps, für Stimmen mit der Mehrheit und für gute Antworten, die die anderen mit 1 bis 5 Sternen bewerten. Am Schluss gewinnt, wer die meisten hat.</li>
-      <li>Alle ${JOKER_EVERY} Fragen gibt's einen Joker zum Aussetzen. 18+ frühestens ab Frage ${SPICY_FROM}.</li>
+      <li>Alle ${JOKER_EVERY} Fragen gibt's einen Joker zum Aussetzen.${S.rel&&S.rel!=='familie'?' 18+ frühestens ab Frage '+SPICY_FROM+'.':''}</li>
     </ol></div>`;
 }
 setInterval(()=>{const el=document.querySelector('.teaser');if(el){ui.tease++;el.textContent='«'+TEASERS[ui.tease%TEASERS.length]+'»';el.style.animation='none';void el.offsetWidth;el.style.animation=''}},4500);
@@ -1077,7 +1120,7 @@ function renderTV(){
     else{
       const inR=S.done%ROUND+1;
       main=`<div class="prog"><div class="row2"><span>${S.rounds>1?'Runde '+S.round+' von '+S.rounds+' · ':''}Frage <b>${inR}</b> von ${ROUND}</span></div><div class="track"><i style="width:${(inR-1)/ROUND*100}%"></i></div></div>`;
-      main+=qcardOpen(c,q)+`<div class="qtype">${q.yn?YN_LABEL:TYPE_LABEL[q.t]} · ${esc(rub.name)}${isFinale()?'<span class="finale">FINALE · ×2</span>':''}</div>`;
+      main+=qcardOpen(c,q)+`<div class="qtype">${q.yn?YN_LABEL:TYPE_LABEL[q.t]} · ${esc(rubLabel(rub.id))}${isFinale()?'<span class="finale">FINALE · ×2</span>':''}</div>`;
       main+=q.t==='l'?`<div class="qtext">${fill(q.a,null)}<br><span class="mute" style="font-size:.6em">oder</span><br>${fill(q.b,null)}</div>`:`<div class="qtext">${fill(q.q,null)}</div>`;
       main+=`</div>`;
       if(c.stage==='vote'){
@@ -1105,7 +1148,8 @@ function viewRel(){
   const list=RELS.filter(r=>duo()?r.duo:r.grp);
   return `<h2>Wie steht ihr zueinander?</h2>
     <p class="mute">Das bestimmt, welche Fragen überhaupt möglich sind.</p>
-    <div class="rels">${list.map(r=>{const ok=relAllowed(r.id);return `<button class="rel" ${ok?'':'disabled'} onclick="act({k:'rel',rel:'${r.id}'})"><strong>${REL_EMO[r.id]||''} ${r.name}</strong><span>${ok?r.sub:(r.id==='ladys'?'Nur wenn alle Frauen sind':'Nur wenn alle Männer sind')}</span></button>`}).join('')}</div>
+    <div class="rels">${list.filter(r=>ui.moreRel||!['plus','bros','ladys'].includes(r.id)).map(r=>{const ok=relAllowed(r.id);return `<button class="rel" ${ok?'':'disabled'} onclick="act({k:'rel',rel:'${r.id}'})"><strong>${REL_EMO[r.id]||''} ${r.name}</strong><span>${ok?r.sub:(r.id==='ladys'?'Nur wenn alle Frauen sind':'Nur wenn alle Männer sind')}</span></button>`}).join('')}</div>
+    ${ui.moreRel?'':`<button class="link" style="display:block;margin:6px auto 0" onclick="ui.moreRel=true;render()">Weitere Modi</button>`}
     ${S.bot?backHome():`<button class="back" onclick="act({k:'back'})">← Zurück zur Lobby</button>`}`;
 }
 
@@ -1114,9 +1158,9 @@ function viewRubrics(editing){
   if(!ui.picks)ui.picks=(S.picks[myCid]||[]).slice();
   const groups=['Leicht','Persönlich','18+'].filter(g=>RUBRICS.some(r=>r.group===g&&rubricOk(r.id)));
   return `<h2>${editing?'Deine Rubriken anpassen':'Was willst du heute?'}</h2>
-    <p class="mute">Geheim. Niemand sieht, was du gewählt hast. ${duo()?'Eine Stimme reicht, damit eine Rubrik ins Spiel kommt.':'Was die Mehrheit wählt, kommt ins Spiel.'} ${S.rel==='familie'?'':'18+ kommt frühestens ab Frage '+SPICY_FROM+'.'}</p>
-    ${groups.map(g=>`<div class="group"><h3>${g}</h3><div class="chips">${RUBRICS.filter(r=>r.group===g&&rubricOk(r.id)).map(r=>
-      `<button class="chip ${r.spicy?'spicy':''} ${ui.picks.includes(r.id)?'on':''}" onclick="togglePick('${r.id}')">${(RSTYLE[r.id]||[''])[0]} ${r.name}</button>`).join('')}</div></div>`).join('')}
+    <p class="mute">Geheim. Niemand sieht, was du gewählt hast. ${duo()?'Eine Stimme reicht, damit eine Rubrik ins Spiel kommt.':'Was die Mehrheit wählt, kommt ins Spiel.'} ${S.rel==='familie'||store('td_adult')!=='1'?'':'18+ kommt frühestens ab Frage '+SPICY_FROM+'.'}</p>
+    ${groups.map(g=>g==='18+'&&store('td_adult')!=='1'?`<div class="group"><h3>18+</h3><label class="check" style="margin:8px 0"><input type="checkbox" onchange="if(this.checked){store('td_adult','1');render()}"><span>Ich bin mindestens 18 und will auch 18+-Rubriken sehen.</span></label></div>`:`<div class="group"><h3>${g}</h3><div class="chips">${RUBRICS.filter(r=>r.group===g&&rubricOk(r.id)).map(r=>
+      `<button class="chip ${r.spicy?'spicy':''} ${ui.picks.includes(r.id)?'on':''}" onclick="togglePick('${r.id}')">${(RSTYLE[r.id]||[''])[0]} ${rubLabel(r.id)}</button>`).join('')}</div></div>`).join('')}
     <button class="btn" ${ui.picks.length?'':'disabled'} onclick="sendPicks()">${editing?'Speichern':'Fertig, geheim abschicken'}</button>
     ${editing?'<button class="btn ghost" onclick="ui.editing=false;ui.picks=null;render()">Abbrechen</button>':(amLead()?'<button class="back" onclick="act({k:\'back\'})">← Zurück zur Beziehung</button>':'')}`;
 }
@@ -1141,7 +1185,7 @@ function viewPlay(){
   if(S.jokerBy&&S.jokerBy.n<c.n)h+=`<div class="announce">🃏 ${esc(S.jokerBy.name)} hat einen Joker gezogen. Neue Frage!</div>`;
   if(c.announce)h+=`<div class="announce">🔥 Ab jetzt wird's spicy. ${duo()?(c.wanted>1?'Ihr wolltet das beide.':'Einer von euch wollte das …'):c.wanted+' von '+n+' wollten das. Wer wohl?'}</div>`;
   const spot=c.spot||(!duo()&&(q.t==='l'||q.t==='w'))||['s','k','m'].includes(q.t)||(q.t==='f'&&q.qs);
-  h+=qcardOpen(c,q)+`<div class="qtype">${memoMode(c)?'Sprachmemo':q.yn?YN_LABEL:TYPE_LABEL[q.t]} · ${esc(rub.name)}${isFinale()?'<span class="finale">FINALE · ×2</span>':''}</div>`;
+  h+=qcardOpen(c,q)+`<div class="qtype">${memoMode(c)?'Sprachmemo':q.yn?YN_LABEL:TYPE_LABEL[q.t]} · ${esc(rubLabel(rub.id))}${isFinale()?'<span class="finale">FINALE · ×2</span>':''}</div>`;
   if(spot)h+=`<div class="small" style="margin-top:6px">Im Rampenlicht: <span class="target">${esc(pname(c.target))}</span></div>`;
   h+=q.t==='l'?`<div class="qtext">Lieber …</div>`:`<div class="qtext">${fill(q.qs&&(myCid===c.target||(q.yn&&duo()&&!c.spot))?q.qs:q.q,myCid)}</div>`;
   h+=`<div class="wanted">Frage ${c.n} · ${duo()?(c.wanted>1?'von euch beiden gewünscht':'von einem von euch gewünscht'):'von '+c.wanted+' von '+n+' gewünscht'}</div></div>`;
