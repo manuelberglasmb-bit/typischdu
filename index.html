@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="fragen.js?v=19"></script>
+<script src="fragen.js?v=24"></script>
 <style>
 :root{
   --bg:#1b1024; --bg2:#26172f; --card:#2f1d3a; --line:#4a3155;
@@ -430,6 +430,9 @@ function rubricOk(id){const r=RUBRICS.find(x=>x.id===id);
   if(r.spicy&&S.rel==='familie')return false;
   if(id==='wir'&&['kennenlernen','bekannte'].includes(S.rel))return false;
   return true}
+const FAM_ROLES=[['G','👵','Grosseltern'],['E','🧑‍🍳','Eltern'],['K','🙃','Kind'],['A','👋','Andere']];
+// Familienfragen mit Rollen: wer im Rampenlicht steht (T) und über wen es geht (O)
+function famAlts(q,tcid){const t=S.players.find(p=>p.cid===tcid);if(!t||t.fr!==q.fam[0])return [];return S.players.filter(p=>p.cid!==tcid&&p.fr===q.fam[1])}
 function nextQuestion(){
   const w=weights(), qn=S.done+S.skipped+1;
   const prof=PROFILE[S.rel]||{max:4,extra:0,boost:{}}, inR0=S.done%ROUND, rnd=Math.floor(S.done/ROUND);
@@ -441,7 +444,7 @@ function nextQuestion(){
   // Wer im Rampenlicht steht, bekommt Fragen zum eigenen Geschlecht; Abstimmungen und «Lieber» nur, wenn alle passen
   const gOk=q=>{const g=gOf(q);if(!g)return true;return (q.t==='b'||q.t==='l'||q.t==='z')?allG(g):tgtP.g===g};
   // Reine Frauen- bzw. Männerrunde bei Freunden/besten Freunden: Ladys- bzw. Bro-Fragen dürfen mit
-  const relOk=q=>q.r.includes(S.rel)||(S.rel==='beste'&&(q.r.includes('ladys')||q.r.includes('bros')))||(S.rel==='freunde'&&((allG('f')&&q.r.includes('ladys'))||(allG('m')&&q.r.includes('bros'))));
+  const relOk=q=>(!q.fam||famAlts(q,S.bot&&q.t==='r'?BOT:tgtP.cid).length>0)&&q.r.includes(S.rel)||(S.rel==='beste'&&(q.r.includes('ladys')||q.r.includes('bros')))||(S.rel==='freunde'&&((allG('f')&&q.r.includes('ladys'))||(allG('m')&&q.r.includes('bros'))));
   const heatOk=q=>q.h<=cap||(q.h===prof.max+1&&exLeft>0&&inR0>=4&&(!prof.extraOnly||prof.extraOnly.includes(q.c)));
   Object.keys(prof.boost||{}).forEach(r=>{if(w[r])w[r]*=prof.boost[r]});
   let pool=Q.filter(q=>!S.used.includes(q.id)&&relOk(q)&&gOk(q)&&(duo()||!q.duoText)&&w[q.c]&&rubricOk(q.c)
@@ -455,6 +458,9 @@ function nextQuestion(){
   if(!pool.length){ // Notfall: Rampe lockern, Grenzen des Profils bleiben
     pool=Q.filter(q=>!S.used.includes(q.id)&&relOk(q)&&gOk(q)&&(duo()||!q.duoText)&&w[q.c]&&rubricOk(q.c)&&q.h<=prof.max&&!(noNeg&&q.neg));
   }
+  if(!pool.length&&S.rel==='familie'){ // Gewählte Rubriken aufgebraucht: aus den übrigen Familien-Rubriken weiterspielen
+    pool=Q.filter(q=>!S.used.includes(q.id)&&relOk(q)&&gOk(q)&&(duo()||!q.duoText)&&rubricOk(q.c)&&q.h<=prof.max&&!q.neg);pool.forEach(q=>w[q.c]=w[q.c]||1);
+  }
   if(!pool.length){S.phase='end';S.cur=null;return}
   // Bevorzugt Fragen, die auf diesem Gerät noch nie gespielt wurden
   {const fresh=pool.filter(q=>!MEM.seen.has(q.key));if(fresh.length)pool=fresh;}
@@ -464,6 +470,8 @@ function nextQuestion(){
   const inR=S.done%ROUND, depth=inR<6?1:inR<13?2:3;
   {const p1=pool.filter(q=>q.d<=depth);if(p1.length)pool=p1;
    const p2=pool.filter(q=>q.d===depth);if(p2.length&&Math.random()<.6)pool=p2;}
+  // Familie mit Rollen: gut die Hälfte der Fragen geht direkt von Person zu Person
+  if(S.rel==='familie'&&Math.random()<.55){const fp=pool.filter(q=>q.fam);if(fp.length)pool=fp}
   const byR={};pool.forEach(q=>(byR[q.c]=byR[q.c]||[]).push(q));
   const rs=Object.keys(byR), tot=rs.reduce((s,r)=>s+w[r],0);
   let x=Math.random()*tot, pickR=rs[0];
@@ -479,10 +487,10 @@ function nextQuestion(){
   const n=S.players.length;
   let target=tgtP.cid; S.turn++;
   if(S.bot&&q.t==='r')target=BOT;
-  const alts=others(target); const alt=alts[Math.floor(Math.random()*alts.length)].cid;
+  const alts=q.fam?famAlts(q,target):others(target); const alt=alts[Math.floor(Math.random()*alts.length)].cid;
   const cnt=S.players.filter(p=>(S.picks[p.cid]||[]).includes(q.c)).length;
   S.cur={id:q.id,n:qn,ans:{},v2:{},revealed:false,wanted:cnt,target,alt};
-  if(duo()&&(q.t==='l'||q.t==='w')&&Math.random()<.45)S.cur.spot=true;
+  if(duo()&&(q.t==='l'||q.t==='w')&&(q.fam||Math.random()<.45))S.cur.spot=true;
   if(SPICY.includes(q.c)){if(!S.spicyShown){S.cur.announce=true;S.spicyShown=true}if(S.spicyStreak<2)S.spicyStreak++}
 }
 
@@ -504,6 +512,8 @@ function apply(cid,a){
       break;
     case 'picks':
       S.picks[cid]=(a.picks||[]).filter(r=>RUBRICS.some(x=>x.id===r)&&rubricOk(r));
+      if(a.fr&&FAM_ROLES.some(x=>x[0]===a.fr)){const me=S.players.find(p=>p.cid===cid);if(me)me.fr=a.fr;
+        if(S.bot&&cid!==BOT){const b=S.players.find(p=>p.cid===BOT);if(b)b.fr={K:'E',E:'K',G:'K',A:'A'}[a.fr]}}
       S.ready[cid]=true;
       if(S.phase==='rubrics'&&S.players.every(p=>S.ready[p.cid])){S.phase='play';nextQuestion()}
       break;
@@ -1188,17 +1198,19 @@ function viewRel(){
 
 function viewRubrics(editing){
   if(S.rel!==ui.picksRel){ui.picks=null;ui.picksRel=S.rel}
+  if(ui.fr===undefined)ui.fr=(S.players.find(p=>p.cid===myCid)||{}).fr||null;
   if(!ui.picks)ui.picks=(S.picks[myCid]||[]).slice();
   const groups=['Leicht','Persönlich','18+'].filter(g=>RUBRICS.some(r=>r.group===g&&rubricOk(r.id)));
   return `<h2>${editing?'Deine Rubriken anpassen':'Was willst du heute?'}</h2>
     <p class="mute">Geheim. Niemand sieht, was du gewählt hast. ${duo()?'Eine Stimme reicht, damit eine Rubrik ins Spiel kommt.':'Was die Mehrheit wählt, kommt ins Spiel.'} ${S.rel==='familie'||store('td_adult')!=='1'?'':'18+ kommt frühestens ab Frage '+SPICY_FROM+'.'}</p>
+    ${S.rel==='familie'?`<div class="group"><h3>Wer bist du in dieser Runde?</h3><div class="chips">${FAM_ROLES.map(([id,e,n])=>`<button class="chip ${ui.fr===id?'on':''}" onclick="ui.fr='${id}';render()">${e} ${n}</button>`).join('')}</div></div>`:''}
     ${groups.map(g=>g==='18+'&&store('td_adult')!=='1'?`<div class="group"><h3>18+</h3><label class="check" style="margin:8px 0"><input type="checkbox" onchange="if(this.checked){store('td_adult','1');render()}"><span>Ich bin mindestens 18 und will auch 18+-Rubriken sehen.</span></label></div>`:`<div class="group"><h3>${g}</h3><div class="chips">${RUBRICS.filter(r=>r.group===g&&rubricOk(r.id)).map(r=>
       `<button class="chip ${r.spicy?'spicy':''} ${ui.picks.includes(r.id)?'on':''}" onclick="togglePick('${r.id}')">${(RSTYLE[r.id]||[''])[0]} ${rubLabel(r.id)}</button>`).join('')}</div></div>`).join('')}
-    <button class="btn" ${ui.picks.length?'':'disabled'} onclick="sendPicks()">${editing?'Speichern':'Fertig, geheim abschicken'}</button>
+    <button class="btn" ${ui.picks.length&&(S.rel!=='familie'||ui.fr)?'':'disabled'} onclick="sendPicks()">${editing?'Speichern':'Fertig, geheim abschicken'}</button>
     ${editing?'<button class="btn ghost" onclick="ui.editing=false;ui.picks=null;render()">Abbrechen</button>':(amLead()?'<button class="back" onclick="act({k:\'back\'})">← Zurück zur Beziehung</button>':'')}`;
 }
 function togglePick(id){const i=ui.picks.indexOf(id);i>=0?ui.picks.splice(i,1):ui.picks.push(id);render()}
-function sendPicks(){act({k:'picks',picks:ui.picks.slice()});ui.picks=null;ui.editing=false;render()}
+function sendPicks(){act({k:'picks',picks:ui.picks.slice(),fr:S.rel==='familie'?ui.fr:undefined});ui.picks=null;ui.editing=false;render()}
 function viewWaitPicks(){
   const open=S.players.filter(p=>!S.ready[p.cid]).length;
   return waitRoom('Abgeschickt.',`Deine Auswahl bleibt geheim. <span class="dots">Noch ${open} am Wählen</span>`,{done:p=>!!S.ready[p.cid]})+(amLead()?'<button class="back" onclick="act({k:\'back\'})">← Zurück zur Beziehung</button>':'');
@@ -1220,7 +1232,7 @@ function viewPlay(){
   const spot=c.spot||(!duo()&&(q.t==='l'||q.t==='w'))||['s','k','m'].includes(q.t)||(q.t==='f'&&q.qs);
   h+=qcardOpen(c,q)+`<div class="qtype">${memoMode(c)?'Sprachmemo':q.yn?YN_LABEL:TYPE_LABEL[q.t]} · ${esc(rubLabel(rub.id))}${isFinale()?'<span class="finale">FINALE · ×2</span>':''}</div>`;
   if(spot)h+=`<div class="small" style="margin-top:6px">Im Rampenlicht: <span class="target">${esc(pname(c.target))}</span></div>`;
-  h+=q.t==='l'?`<div class="qtext">Lieber …</div>`:`<div class="qtext">${fill(q.qs&&(myCid===c.target||(q.yn&&duo()&&!c.spot))?q.qs:q.q,myCid)}</div>`;
+  h+=q.t==='l'?`<div class="qtext">Lieber …</div>`:`<div class="qtext">${fill(q.qs&&(myCid===c.target||(q.t==='w'&&duo()&&!c.spot))?q.qs:q.q,myCid)}</div>`;
   h+=`<div class="wanted">Frage ${c.n} · ${duo()?(c.wanted>1?'von euch beiden gewünscht':'von einem von euch gewünscht'):'von '+c.wanted+' von '+n+' gewünscht'}</div></div>`;
 
   const mine=c.ans[myCid];
