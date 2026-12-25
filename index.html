@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Typisch Du</title>
-<meta name="theme-color" content="#1b1024">
+<meta name="theme-color" content="#2b3ad6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,600..900,100&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script src="fragen.js?v=19"></script>
@@ -224,6 +224,87 @@ h1 em{background:linear-gradient(90deg,var(--hot),var(--hot2),var(--gold),var(--
 .gpick button span{font-size:16px;font-weight:700}
 .gpick button.on{border-color:var(--hot);box-shadow:0 0 0 3px rgba(255,90,95,.25)}
 .gpick button:active{transform:scale(.97)}
+
+/* ===== Design 3.0: Kartenspiel auf dem Spieltisch ===== */
+:root{--bg:#2b3ad6;--table2:#2433c4;--ink:#17173d;--paper:#ffffff;--text:#ffffff;--mute:#c9cdfb;--hot:#ffd23f;--hot2:#ffd23f;--mint:#2bd49a;--gold:#ffd23f;--line:#17173d;--card:#fff;--bg2:#fff;--shadow:#121a73}
+html,body{font-family:"Figtree",system-ui,sans-serif}
+body{background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");color:var(--text)}
+body::before,body::after{display:none}
+h1,h2,.qtext,.verdict,.tvbig,.teaser2 .tq,.code,.stat{font-family:"Fraunces",Georgia,serif;font-variation-settings:"SOFT" 100;letter-spacing:-.5px}
+h1{font-size:76px;line-height:.9;font-weight:900;letter-spacing:-2px}
+h1 em{font-style:normal;color:inherit;background:none;-webkit-background-clip:initial;background-clip:initial;animation:none}
+h2{font-weight:800}
+.mute{color:var(--mute)}
+.label{color:var(--gold)}
+/* Karten: weisses Papier, Tinten-Rand, harter Versatz-Schatten */
+.card,.qcard,.opt,.chip,.rel,.zone,.gpick button,.who,.teaser2,.resume,.bar,.title,input[type=text],textarea,.zpool{background:var(--paper)!important;color:var(--ink);border:2.5px solid var(--ink)!important;box-shadow:4px 5px 0 var(--shadow);backdrop-filter:none}
+.zpool{border-style:dashed!important;box-shadow:none;background:rgba(255,255,255,.12)!important}
+.card .mute,.card .small,.qcard .wanted,.rel span,.opt .mute,.zone .mute,.title span,.resume .mute,.teaser2 .mute{color:#5b5f8f}
+.card .label{color:var(--ink)}
+.qcard{border-radius:18px;transform:rotate(-.6deg);overflow:visible}
+.qcard::before,.qcard .qemo{display:none}
+.qcard.spicy{box-shadow:4px 5px 0 #b3123f;animation:none;border-color:#b3123f!important}
+.qcard.enter{animation:deal .45s cubic-bezier(.2,.9,.3,1.2)}
+.qcard.spicy.enter{animation:deal .45s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes deal{from{opacity:0;transform:translate(40px,-30px) rotate(8deg)}to{opacity:1;transform:rotate(-.6deg)}}
+.qtype{display:inline-block;text-transform:none;letter-spacing:0;font-size:14px;font-weight:800;color:var(--ink)!important;background:var(--acc);border:2px solid var(--ink);border-radius:8px;padding:3px 9px;transform:rotate(-2deg);margin-left:-4px}
+.qtext{font-size:27px;font-weight:800;line-height:1.15;color:var(--ink)}
+.target{background:var(--gold);color:var(--ink);border:2px solid var(--ink);border-radius:6px;padding:0 5px}
+.opt{border-radius:12px;font-weight:600}
+.opt.sel{background:var(--gold)!important;box-shadow:2px 2px 0 var(--shadow)!important;transform:translate(2px,3px)}
+.chip{border-radius:10px;font-weight:600;box-shadow:3px 3px 0 var(--shadow)}
+.chip.on,.chip.spicy.on{background:var(--gold)!important;color:var(--ink);box-shadow:1px 1px 0 var(--shadow);transform:translate(2px,2px)}
+.rel{border-radius:14px}
+.rel strong{font-family:"Fraunces",Georgia,serif;font-weight:800}
+.btn{background:var(--gold);color:var(--ink);border:2.5px solid var(--ink);border-radius:14px;box-shadow:4px 5px 0 var(--shadow);font-weight:800}
+.btn:active:not(:disabled){transform:translate(3px,4px);box-shadow:1px 1px 0 var(--shadow)}
+.btn:disabled{opacity:1;background:#e4e6fb;color:#8a8fc4;box-shadow:none}
+.btn.ghost{background:transparent;color:#fff;border-color:#fff;box-shadow:none}
+.btn.small{box-shadow:2px 3px 0 var(--shadow)}
+.link{color:#fff}
+.pill{background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.5);color:#fff}
+.top{color:var(--mute)}
+.track{height:10px;background:rgba(255,255,255,.18);border:2px solid var(--ink);border-radius:6px}
+.track i{background:var(--gold);border-radius:0}
+.bar{border-radius:10px;min-height:48px}
+.bar i{background:var(--gold)}
+.bar .in{color:var(--ink)}
+.announce{background:var(--gold);color:var(--ink);border:2.5px solid var(--ink);border-radius:12px;box-shadow:3px 4px 0 var(--shadow)}
+.banner{background:#fff;color:var(--ink);border:2.5px solid #d62839;box-shadow:3px 4px 0 var(--shadow)}
+.reveal-line{border-top-color:#dfe1f7}
+.av{border:2.5px solid var(--ink);color:var(--ink)}
+.av.empty{border:2.5px dashed rgba(255,255,255,.6);color:#fff}
+.finale{background:var(--ink);color:var(--gold);animation:none;border-radius:6px}
+.gain{color:var(--gold);text-shadow:2px 2px 0 var(--shadow)}
+.verdict{color:inherit}
+.check input{accent-color:var(--ink)}
+.gpick button{border-radius:16px}
+.gpick button.on{background:var(--gold)!important;box-shadow:1px 2px 0 var(--shadow);transform:translate(2px,3px)}
+.who span{color:#5b5f8f}
+.lead{color:#fff;font-size:21px}
+.hero .orbs{display:none}
+/* Startseite: ein kleiner Kartenstapel */
+.teaser2{border-radius:18px;transform:rotate(-2deg);margin:auto 6px;min-height:170px}
+.teaser2::before{display:none}
+.teaser2 .te{display:none}
+.teaser2 .tt{display:inline-block;text-transform:none;letter-spacing:0;font-size:14px;font-weight:800;color:var(--ink);background:var(--acc,var(--gold));border:2px solid var(--ink);border-radius:8px;padding:3px 9px;transform:rotate(-2deg)}
+.teaser2 .tq{font-size:25px;font-weight:800;color:var(--ink)}
+.deck{position:relative;margin:auto 0}
+.deck::before,.deck::after{content:"";position:absolute;inset:0;border-radius:18px;border:2.5px solid var(--ink);box-shadow:4px 5px 0 var(--shadow)}
+.deck::before{background:#ff6fae;transform:rotate(5deg) translate(10px,6px)}
+.deck::after{background:#3bceac;transform:rotate(2deg) translate(4px,2px)}
+.deck .teaser2{position:relative;z-index:1;margin:0}
+.tdots i{background:#d9dcf5}.tdots i.on{background:var(--ink)}
+.resume{border-color:var(--ink)!important}
+.spotwait{background:radial-gradient(ellipse at 50% 120%,rgba(255,210,63,.25),transparent 65%)}
+.spotwait .star{border:3px solid var(--ink);background:var(--gold)}
+.zone>b{color:var(--ink)}
+.zchip.sel{background:var(--gold)!important;color:var(--ink)}
+.podium .blk{border:2.5px solid var(--ink);box-shadow:3px 4px 0 var(--shadow);color:var(--ink)}
+.streak{color:var(--gold)}
+.tvmode .qtext{font-size:58px}
+input[type=text]:focus,textarea:focus{outline:3px solid var(--gold);outline-offset:2px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -268,8 +349,8 @@ const RUBRICS=[
   {id:'versaut',name:'Kein Limit',group:'18+',spicy:true}
 ];
 const SPICY=RUBRICS.filter(r=>r.spicy).map(r=>r.id);
-const RSTYLE={lachen:['😂','#ffd166'],alltag:['☕','#7dd3fc'],kennen:['👋','#5ee0b0'],tiefe:['🌊','#a78bfa'],moral:['⚖️','#fbbf24'],peinlich:['🙈','#fb7185'],wir:['💞','#f472b6'],
-  flirt:['✨','#ff7ab6'],dunkel:['🖤','#b07cff'],heiss:['🔥','#ff5a5f'],koerper:['🍑','#ff7a45'],versaut:['🌶️','#ff2e63']};
+const RSTYLE={lachen:['😂','#ffd23f'],alltag:['☕','#7cc6fe'],kennen:['👋','#3bceac'],tiefe:['🌊','#b8a4ff'],moral:['⚖️','#ffa94d'],peinlich:['🙈','#ff8fc1'],wir:['💞','#ff6fae'],
+  flirt:['✨','#ff8fc1'],dunkel:['🖤','#c9b8ff'],heiss:['🔥','#ff6b5b'],koerper:['🍑','#ff9b54'],versaut:['🌶️','#ff4d6d']};
 const isFinale=()=>S&&S.round===S.rounds&&(S.done%ROUND)>=ROUND-3;
 function qcardOpen(c,q){const st=RSTYLE[q.c]||['❓','#ff9a6b'];const enter=ui.animN!==c.n?' enter':'';
   return `<div class="card qcard${SPICY.includes(q.c)?' spicy':''}${enter}" style="--acc:${st[1]}"><span class="qemo">${st[0]}</span>`}
@@ -796,6 +877,8 @@ function fitScreen(){
   $app.style.zoom=1;
   const H=window.innerHeight, W=window.innerWidth, h=$app.scrollHeight;
   const big=W>=700&&!(S&&S.tv&&role==='host');
+  const sw=$app.querySelector&&$app.querySelector('.startwrap');
+  if(sw){const zz=big?Math.round(Math.min(1.45,W/560,H/760)*100)/100:1;sw.style.height=Math.max(520,(H-40)/zz)+'px';$app.style.zoom=zz;ui.fitZ=zz;return}
   let z=Math.min(big?Math.min(1.45,W/560,H/760):1.15, H/h);
   if(z<.62){z=Math.max(z,big?.9:.78);document.body.classList.add('scroll')}else document.body.classList.remove('scroll');
   z=Math.round(z*100)/100;$app.style.zoom=z;
@@ -902,7 +985,7 @@ function renderStart(){
       <h1>Typisch<br><em>Du.</em></h1></div>
       <p class="mute lead">Wie gut kennt ihr euch wirklich?</p>
       ${prof}
-      <div class="teaser2" id="teaser"><span class="te" id="te">😂</span><div class="tt" id="tt">Zum Beispiel</div><div class="tq" id="tq"></div><div class="tdots" id="tdots"></div></div>
+      <div class="deck"><div class="teaser2" id="teaser"><span class="te" id="te">😂</span><div class="tt" id="tt">Zum Beispiel</div><div class="tq" id="tq"></div><div class="tdots" id="tdots"></div></div></div>
       ${r?`<div class="card resume"><div><b>▶︎ Spiel ${esc(r.code)} läuft noch</b><div class="small mute">${r.kind==='host'?r.S.players.length+' Spieler':'Du warst dabei'}</div></div>
         <div class="row"><button class="btn small" onclick="resumeGame()">Weiter</button><button class="link" onclick="localStorage.removeItem('td_resume');render()">✕</button></div></div>`:''}
       <div class="startbtns">
@@ -1424,12 +1507,12 @@ async function shareCard(){
 async function makeCard(){
   try{await document.fonts.ready}catch(e){}
   const W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
-  const F=(w,s)=>`${w} ${s}px "Bricolage Grotesque", system-ui, sans-serif`;
-  let g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#3b1d45');g.addColorStop(.55,'#1b1024');g.addColorStop(1,'#2a0f2e');x.fillStyle=g;x.fillRect(0,0,W,H);
+  const F=(w,s)=>`${w} ${s}px "Figtree", system-ui, sans-serif`;
+  let g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#2f3fe0');g.addColorStop(1,'#2230bf');x.fillStyle=g;x.fillRect(0,0,W,H);
   const blob=(cx,cy,r,c)=>{const rg=x.createRadialGradient(cx,cy,0,cx,cy,r);rg.addColorStop(0,c);rg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=rg;x.fillRect(0,0,W,H)};
-  blob(150,200,700,'rgba(255,90,95,.35)');blob(950,1700,800,'rgba(123,63,228,.35)');
+  
   x.textAlign='center';x.fillStyle='#fbefe4';x.font=F(800,120);x.fillText('Typisch',W/2,250);
-  let tg=x.createLinearGradient(300,0,780,0);tg.addColorStop(0,'#ff5a5f');tg.addColorStop(1,'#ffd166');x.fillStyle=tg;x.fillText('Du.',W/2,375);
+  x.fillText('Du.',W/2,375);
   x.fillStyle='#bfa9bd';x.font=F(600,40);x.fillText(`${REL_EMO[S.rel]||''} ${relName(S.rel)} · ${S.done} Fragen · ${S.players.length} Spieler`,W/2,460);
   const sorted=S.players.slice().sort((a,b)=>(S.pts[b.cid]||0)-(S.pts[a.cid]||0));
   x.font=F(800,180);x.fillText('🏆',W/2,700);
